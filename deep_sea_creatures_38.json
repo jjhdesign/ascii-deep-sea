@@ -1,0 +1,4015 @@
+{
+  "version": "1.0",
+  "excluded_existing": [
+    "Sardinops melanostictus",
+    "Myctophidae",
+    "Architeuthis dux",
+    "Physeter macrocephalus",
+    "Scyphozoa",
+    "Melanocetus johnsonii",
+    "Siphonophorae",
+    "Grimpoteuthis",
+    "Pseudoliparis swirei",
+    "whale fall"
+  ],
+  "creatures": [
+    {
+      "id": "orcinus_orca",
+      "name_ko": "범고래",
+      "name_en": "Killer whale",
+      "sci": "Orcinus orca",
+      "rank": "species",
+      "taxon_group": "mammal",
+      "zone": "epipelagic",
+      "depth_m": {
+        "min": 0,
+        "max": 200,
+        "typical": 20
+      },
+      "length_m": {
+        "avg": 6.0,
+        "max": 9.5
+      },
+      "size_label_ko": "몸길이 약 6m",
+      "size_label_en": "Body length about 6 m",
+      "silhouette": {
+        "body_plan": "높게 솟은 등지느러미와 둥근 앞지느러미를 지닌 묵직한 유선형 치수류",
+        "proportions": "1:0.32:0.25",
+        "key_parts_ko": [
+          "높고 뾰족한 등지느러미",
+          "둥근 노 모양 가슴지느러미",
+          "넓은 꼬리지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 둥근 머리 위로 높게 솟은 삼각형 또는 칼날 모양 등지느러미가 강렬한 실루엣을 만든다. 유선형 몸통 뒤쪽으로 꼬리자루가 이어지며 끝이 넓게 갈라진 꼬리지느러미가 자리한다. 옆구리에는 둥근 가슴지느러미가 뻗어 있다."
+      },
+      "color": {
+        "base_rgb": [
+          20,
+          24,
+          30
+        ],
+        "accent_rgb": [
+          248,
+          250,
+          252
+        ],
+        "pattern_ko": "검은 등면과 선명한 흰색 배면·눈 뒤 흰 반점·등지느러미 뒤 회색 안장무늬가 대비를 이룬다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "fluke",
+        "speed": "fast",
+        "schooling": true,
+        "group_size": "수십",
+        "vertical_migration": false,
+        "description_ko": "넓은 꼬리지느러미를 위아래로 힘차게 움직이며 빠른 속도로 회유한다. 무리(포드) 단위로 함께 움직이며 수면 가까이 올라와 호흡하고 도약하기도 한다."
+      },
+      "behavior": {
+        "light_response_ko": "표층과 근해에서 시력과 반향정위를 함께 활용해 먹이를 탐색한다.",
+        "threat_response_ko": "무리 협력 사냥과 빠른 기동력으로 위협에 대응한다.",
+        "feeding_ko": "어류, 오징어, 바다거북, 해양 포유류 등 먹이 개체군에 따라 다양한 사냥 전략을 구사한다."
+      },
+      "facts": [
+        {
+          "ko": "수컷의 등지느러미는 최대 약 1.8m까지 높이 자랄 수 있다.",
+          "en": "Adult male dorsal fins can grow up to about 1.8 m tall.",
+          "source": "https://www.noaa.gov/"
+        },
+        {
+          "ko": "지역과 무리마다 특유의 음성 방언과 사냥 문화를 보인다.",
+          "en": "Pods show distinct vocal repertoires and specialized foraging traditions.",
+          "source": "https://commons.wikimedia.org/wiki/File:Orcinus_orca.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Orcinus_orca.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "범고래 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "높은 등지느러미와 흑백 대비 영역 덕분에 아스키 아트에서 매우 쉽게 식별된다."
+      },
+      "fame": 5,
+      "confidence": "high",
+      "sources": [
+        "https://www.noaa.gov/",
+        "https://commons.wikimedia.org/wiki/File:Orcinus_orca.jpg"
+      ]
+    },
+    {
+      "id": "rhincodon_typus_whale_shark",
+      "name_ko": "고래상어",
+      "name_en": "Whale shark",
+      "sci": "Rhincodon typus",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "epipelagic",
+      "depth_m": {
+        "min": 0,
+        "max": 200,
+        "typical": 45
+      },
+      "length_m": {
+        "avg": 8.0,
+        "max": 18.0
+      },
+      "size_label_ko": "몸길이 약 8m",
+      "size_label_en": "Body length about 8 m",
+      "silhouette": {
+        "body_plan": "넓고 평평한 머리끝과 길게 뻗은 위꼬리지느러미를 가진 초대형 유선형 상어",
+        "proportions": "1:0.2:0.22",
+        "key_parts_ko": [
+          "가로로 넓고 뭉툭한 머리 앞부분",
+          "몸통 옆 세로 융기선",
+          "위쪽 날개가 길게 뻗은 꼬리지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 넓고 납작한 머리 앞쪽 끝에 입이 자리하며 옆면에는 여러 개의 가로줄 융기선이 지나간다. 몸통 뒤쪽으로 갈수록 서서히 가늘어지며 위쪽 날개가 길게 뻗은 상어 꼬리지느러미가 이어진다. 등지느러미 두 개가 뒤쪽에 배치된다."
+      },
+      "color": {
+        "base_rgb": [
+          35,
+          45,
+          65
+        ],
+        "accent_rgb": [
+          240,
+          245,
+          235
+        ],
+        "pattern_ko": "짙은 회청색·갈회색 바탕에 격자처럼 배열된 노란빛·흰빛 점과 가로줄 무늬가 촘촘하다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "몸통 뒷부분과 꼬리지느러미를 천천히 좌우로 흔들며 묵직하게 순항한다. 먹이가 모인 수층을 따라 유영하며 수면 근처나 더 깊은 수심으로 이동한다."
+      },
+      "behavior": {
+        "light_response_ko": "햇빛이 드는 표층에서 플랑크톤과 소형 먹이가 밀집한 구역을 찾아 이동한다.",
+        "threat_response_ko": "거대한 체구와 두꺼운 피부 덕분에 포식자에 대한 회피·방어 부담이 비교적 적다.",
+        "feeding_ko": "넓은 입을 벌려 바닷물을 빨아들인 뒤 아가미 여과기로 동물성 플랑크톤, 크릴, 소형 어류를 걸러 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "현존하는 어류 중 가장 큰 종으로 알려진 여과 섭식자다.",
+          "en": "Recognized as the largest living fish species and a filter feeder.",
+          "source": "https://www.fishbase.se/summary/Rhincodon-typus.html"
+        },
+        {
+          "ko": "점무늬와 줄무늬 패턴은 개체 식별 연구에도 활용된다.",
+          "en": "Its distinctive spots and stripes help researchers identify individuals.",
+          "source": "https://commons.wikimedia.org/wiki/File:Whale_shark_Georgia_aquarium.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Whale_shark_Georgia_aquarium.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "고래상어 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "긴 꼬리지느러미와 점무늬 기호 조합으로 초대형 스케일을 표현하기 좋다."
+      },
+      "fame": 5,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Rhincodon-typus.html",
+        "https://commons.wikimedia.org/wiki/File:Whale_shark_Georgia_aquarium.jpg"
+      ]
+    },
+    {
+      "id": "euphausia_superba_krill",
+      "name_ko": "남극크릴 군집",
+      "name_en": "Antarctic krill swarm",
+      "sci": "Euphausia superba",
+      "rank": "species",
+      "taxon_group": "crustacean",
+      "zone": "epipelagic",
+      "depth_m": {
+        "min": 0,
+        "max": 200,
+        "typical": 70
+      },
+      "length_m": {
+        "avg": 0.05,
+        "max": 0.06
+      },
+      "size_label_ko": "개체 몸길이 약 5cm (대규모 군집)",
+      "size_label_en": "Individual length about 5 cm (large swarm)",
+      "silhouette": {
+        "body_plan": "새우를 닮은 갑각류 개체들이 밀집해 구름 덩어리 같은 군집 실루엣을 이루는 형태",
+        "proportions": "개체 기준 1:0.25:0.2",
+        "key_parts_ko": [
+          "작은 새우 모양 몸체 여러 개가 모인 군집 윤곽",
+          "개체별 둥근 갑각과 촘촘한 가슴다리"
+        ],
+        "side_view_ko": "옆에서 보면 수많은 작은 갑각류 점이 모여 길쭉하거나 구름처럼 뭉친 띠 모양 군집을 이룬다. 가까이 확대해 보면 굽은 등과 꼬리부채가 있는 새우형 개체들이 빽빽하게 배열되어 있다."
+      },
+      "color": {
+        "base_rgb": [
+          225,
+          95,
+          85
+        ],
+        "accent_rgb": [
+          190,
+          220,
+          235
+        ],
+        "pattern_ko": "반투명한 껍질 아래 붉은빛·분홍빛 색소가 비치며 군집 전체가 붉은 구름처럼 보인다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "복부 및 가슴 부위 발광 기관(광포기)"
+        ],
+        "color_rgb": [
+          90,
+          210,
+          255
+        ],
+        "pattern_ko": "자극 시 푸른빛·청록빛 섬광 발광",
+        "purpose_ko": "포식자 교란 또는 군집 신호"
+      },
+      "motion": {
+        "style": "drift",
+        "speed": "medium",
+        "schooling": true,
+        "group_size": "수백 이상",
+        "vertical_migration": true,
+        "description_ko": "수백에서 수만 마리가 한 무리로 뭉쳐 유영다리를 저으며 일사불란하게 방향을 바꾼다. 밤에는 표층으로 올라오고 낮에는 다소 깊어지는 일주 수직 이동을 한다."
+      },
+      "behavior": {
+        "light_response_ko": "빛 조건에 따라 수직 이동하며 표층 근처 먹이층으로 모인다.",
+        "threat_response_ko": "포식자가 접근하면 군집 전체가 파도치듯 흩어지거나 빠르게 뒤로 튀어 도망친다.",
+        "feeding_ko": "앞쪽 다리로 만든 바구니 구조로 식물성 플랑크톤과 미세 입자를 걸러 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "수염고래, 펭귄, 물범의 핵심 먹이가 되는 생태계 기반 종이다.",
+          "en": "Serves as a keystone prey species for baleen whales, penguins, and seals.",
+          "source": "https://www.antarctica.gov.au/"
+        },
+        {
+          "ko": "탈피를 통해 성장을 이어가며 환경 변화에 따라 축소 탈피하기도 한다.",
+          "en": "Grows through molting and can shrink in size when food is scarce.",
+          "source": "https://commons.wikimedia.org/wiki/File:Euphausia_superba.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Euphausia_superba.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "남극크릴 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 3,
+        "reason_ko": "개체 자체는 작지만 점과 괄호·물결 기호로 군집 밀도를 표현하면 분위기를 살릴 수 있다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.antarctica.gov.au/",
+        "https://commons.wikimedia.org/wiki/File:Euphausia_superba.jpg"
+      ]
+    },
+    {
+      "id": "mola_mola_sunfish",
+      "name_ko": "개복치",
+      "name_en": "Ocean sunfish",
+      "sci": "Mola mola",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "epipelagic",
+      "depth_m": {
+        "min": 0,
+        "max": 200,
+        "typical": 95
+      },
+      "length_m": {
+        "avg": 1.8,
+        "max": 3.3
+      },
+      "size_label_ko": "몸길이 약 1.8m",
+      "size_label_en": "Body length about 1.8 m",
+      "silhouette": {
+        "body_plan": "꼬리지느러미가 없고 위아래로 길쭉한 지느러미가 대칭으로 솟은 납작한 타원형",
+        "proportions": "1:1.3:0.25",
+        "key_parts_ko": [
+          "잘린 듯한 뒤쪽 몸통(가짜꼬리·클라부스)",
+          "높게 솟은 등과 배지느러미",
+          "둥근 몸통"
+        ],
+        "side_view_ko": "옆에서 보면 원반이나 타원형 몸통 위아래로 길고 뾰족한 등지느러미와 배지느러미가 솟아 있다. 일반적인 꼬리지느러미 대신 뒤쪽 끝이 주름진 판처럼 뭉툭하게 마무리된 점이 특징이다."
+      },
+      "color": {
+        "base_rgb": [
+          135,
+          145,
+          155
+        ],
+        "accent_rgb": [
+          210,
+          215,
+          220
+        ],
+        "pattern_ko": "등은 회색·은회색이고 배 쪽은 밝으며 거칠고 두꺼운 피부 질감을 보인다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "fin_scull",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "높이 솟은 등지느러미와 배지느러미를 노 젓듯 좌우로 흔들며 느긋하게 나아간다. 수면 근처에서 옆으로 누워 일광욕하듯 떠 있는 모습도 종종 보인다."
+      },
+      "behavior": {
+        "light_response_ko": "차가운 심해에서 먹이 활동을 한 뒤 따뜻한 표층 햇빛 아래로 올라오는 행동이 관찰된다.",
+        "threat_response_ko": "뚜렷한 방어 무기 대신 덩치와 두꺼운 피부에 의존하며 천천히 유영한다.",
+        "feeding_ko": "해파리, 빗해파리, 갑각류 등 말랑한 무척추동물을 주로 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "단일 산란에서 수억 개의 알을 낳는 것으로 알려진 경골어류다.",
+          "en": "Known among bony fishes for producing hundreds of millions of eggs in a single spawning.",
+          "source": "https://www.fishbase.se/summary/Mola-mola.html"
+        },
+        {
+          "ko": "꼬리 끝이 뭉툭해 독특한 원반·지느러미 실루엣을 만든다.",
+          "en": "Lacks a pointed tail fin, giving it a distinctive truncated profile.",
+          "source": "https://commons.wikimedia.org/wiki/File:Mola_mola_sunfish.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Mola_mola_sunfish.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "개복치 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "위아래 지느러미와 뭉툭한 뒤쪽 형태가 매우 독특해 아스키 아트로 단번에 알아볼 수 있다."
+      },
+      "fame": 5,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Mola-mola.html",
+        "https://commons.wikimedia.org/wiki/File:Mola_mola_sunfish.jpg"
+      ]
+    },
+    {
+      "id": "sphyrna_lewini_hammerhead",
+      "name_ko": "홍살귀상어",
+      "name_en": "Scalloped hammerhead",
+      "sci": "Sphyrna lewini",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "epipelagic",
+      "depth_m": {
+        "min": 0,
+        "max": 200,
+        "typical": 120
+      },
+      "length_m": {
+        "avg": 2.0,
+        "max": 3.7
+      },
+      "size_label_ko": "몸길이 약 2.0m",
+      "size_label_en": "Body length about 2.0 m",
+      "silhouette": {
+        "body_plan": "좌우로 넓게 퍼진 머리(두정익)와 높고 굽은 등지느러미를 지닌 상어",
+        "proportions": "1:0.25:0.35",
+        "key_parts_ko": [
+          "옆으로 넓게 뻗은 머리 구조",
+          "뒤로 굽은 높다란 제1등지느러미",
+          "유선형 몸통과 긴 위꼬리"
+        ],
+        "side_view_ko": "옆에서 보면 납작하게 넓어진 머리 앞쪽 윤곽이 도드라지고 등 가운데에는 뒤쪽으로 살짝 굽은 높은 등지느러미가 서 있다. 매끈한 몸통 뒤로 상어 특유의 꼬리지느러미가 이어진다."
+      },
+      "color": {
+        "base_rgb": [
+          95,
+          105,
+          115
+        ],
+        "accent_rgb": [
+          225,
+          230,
+          235
+        ],
+        "pattern_ko": "등은 회갈색·올리브회색이고 배 쪽은 연한 회백색을 띤다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "medium",
+        "schooling": true,
+        "group_size": "수십",
+        "vertical_migration": true,
+        "description_ko": "몸통과 꼬리를 부드럽게 흔들며 표층과 연안·외양 경계를 유영한다. 낮에는 무리를 이루고 밤에는 먹이 활동을 위해 흩어지는 행동이 관찰된다."
+      },
+      "behavior": {
+        "light_response_ko": "햇빛이 드는 수층과 해저 지형 근처를 오가며 감각기관을 활용해 탐색한다.",
+        "threat_response_ko": "민첩한 선회력과 무리 행동으로 포식자를 피한다.",
+        "feeding_ko": "작은 물고기, 오징어, 갑각류, 가오리류 등을 사냥한다."
+      },
+      "facts": [
+        {
+          "ko": "넓게 뻗은 머리 형태가 감각기관 배치와 선회 기동에 도움을 준다.",
+          "en": "Its wide head structure supports sensory layout and agile turning.",
+          "source": "https://www.fishbase.se/summary/Sphyrna-lewini.html"
+        },
+        {
+          "ko": "주간에 무리를 지어 머무는 모습이 자주 관측된다.",
+          "en": "Often forms schooling aggregations during daytime hours.",
+          "source": "https://commons.wikimedia.org/wiki/File:Sphyrna_lewini.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Sphyrna_lewini.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "홍살귀상어 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "특유의 머리 실루엣과 높은 등지느러미 덕분에 아스키 아트에서 개성이 뚜렷하다."
+      },
+      "fame": 5,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Sphyrna-lewini.html",
+        "https://commons.wikimedia.org/wiki/File:Sphyrna_lewini.jpg"
+      ]
+    },
+    {
+      "id": "aetobatus_narinari_eagle_ray",
+      "name_ko": "얼룩매가오리",
+      "name_en": "Spotted eagle ray",
+      "sci": "Aetobatus narinari",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "epipelagic",
+      "depth_m": {
+        "min": 0,
+        "max": 200,
+        "typical": 145
+      },
+      "length_m": {
+        "avg": 1.5,
+        "max": 3.0
+      },
+      "size_label_ko": "가오리 날개폭 약 1.5m",
+      "size_label_en": "Wingspan about 1.5 m",
+      "silhouette": {
+        "body_plan": "뾰족한 주둥이와 굽은 가슴지느러미 날개, 채찍처럼 긴 꼬리를 가진 가오리",
+        "proportions": "1:0.35:0.65",
+        "key_parts_ko": [
+          "둥글고 납작하게 뻗은 주둥이 끝",
+          "활처럼 굽은 가슴지느러미",
+          "가늘고 아주 긴 꼬리"
+        ],
+        "side_view_ko": "옆에서 보면 굽은 날개 윤곽 앞쪽으로 납작한 주둥이가 살짝 돌출되어 있고 뒤쪽으로는 가늘고 긴 꼬리가 길게 뻗어 나간다. 몸통 뒤쪽에는 작고 둥근 등지느러미가 자리한다."
+      },
+      "color": {
+        "base_rgb": [
+          25,
+          35,
+          65
+        ],
+        "accent_rgb": [
+          245,
+          245,
+          240
+        ],
+        "pattern_ko": "짙은 남흑색·갈흑색 등면에 수많은 흰색·연노란색 점무늬가 흩어져 있고 배는 흰색이다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "glide",
+        "speed": "medium",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "날개 모양 가슴지느러미를 우아하게 상하로 움직이며 물속을 활강하듯 나아간다. 때로 수면 위로 뛰어오르며 몸을 뒤집기도 한다."
+      },
+      "behavior": {
+        "light_response_ko": "낮 시간대 밝은 수층에서 먹이 탐색과 순항을 보인다.",
+        "threat_response_ko": "수면 도약이나 빠른 방향 전환으로 위협에 반응한다.",
+        "feeding_ko": "단단한 치판으로 이매패류, 복족류, 갑각류, 작은 물고기 등을 으깨어 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "짙은 바탕 위 흰 점무늬와 긴 꼬리가 매가오리 특유의 인상을 준다.",
+          "en": "White spots over a dark back and a long whip-like tail define its look.",
+          "source": "https://www.fishbase.se/summary/Aetobatus-narinari.html"
+        },
+        {
+          "ko": "단단한 껍데기를 부수는 데 특화된 이빨 판 구조를 지닌다.",
+          "en": "Possesses specialized dental plates adapted for crushing hard shells.",
+          "source": "https://commons.wikimedia.org/wiki/File:Aetobatus_narinari.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Aetobatus_narinari.jpg",
+          "view": "other",
+          "license": "CC / Public Domain",
+          "note": "얼룩매가오리 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "긴 꼬리 선과 점무늬 기호로 대왕쥐가오리와 다른 매가오리 느낌을 낼 수 있다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Aetobatus-narinari.html",
+        "https://commons.wikimedia.org/wiki/File:Aetobatus_narinari.jpg"
+      ]
+    },
+    {
+      "id": "caretta_caretta_loggerhead",
+      "name_ko": "붉은바다거북",
+      "name_en": "Loggerhead sea turtle",
+      "sci": "Caretta caretta",
+      "rank": "species",
+      "taxon_group": "reptile",
+      "zone": "epipelagic",
+      "depth_m": {
+        "min": 0,
+        "max": 200,
+        "typical": 170
+      },
+      "length_m": {
+        "avg": 0.9,
+        "max": 1.2
+      },
+      "size_label_ko": "등갑 길이 약 90cm",
+      "size_label_en": "Carapace length about 90 cm",
+      "silhouette": {
+        "body_plan": "심장형 등갑과 큰 머리, 노처럼 긴 앞지느러미를 가진 해양 파충류",
+        "proportions": "1:0.5:0.75",
+        "key_parts_ko": [
+          "비교적 굵고 큰 머리",
+          "불룩한 등갑",
+          "물살을 가르는 긴 앞지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 완만하게 둥근 등갑 아래로 크고 단단해 보이는 머리가 내밀어 있다. 앞쪽에는 길고 납작한 지느러미가 뻗어 있고 뒤쪽에는 짧은 뒷지느러미가 자리한다."
+      },
+      "color": {
+        "base_rgb": [
+          165,
+          85,
+          45
+        ],
+        "accent_rgb": [
+          210,
+          175,
+          110
+        ],
+        "pattern_ko": "등갑은 적갈색·갈색 계열이고 배갑은 밝은 황갈색을 띤다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "glide",
+        "speed": "medium",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "긴 앞지느러미를 위아래로 교차하며 물속을 유영하고, 숨을 쉬기 위해 주기적으로 수면으로 올라온다. 장거리 회유를 수행한다."
+      },
+      "behavior": {
+        "light_response_ko": "낮에는 먹이 탐색과 이동을 하며 수면과 중·표층 사이를 오간다.",
+        "threat_response_ko": "위협을 받으면 머리와 지느러미를 등갑 안쪽으로 당기거나 빠르게 헤엄쳐 달아난다.",
+        "feeding_ko": "단단한 턱으로 갑각류, 연체동물, 성게, 해파리 등 다양한 무척추동물을 부수어 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "큰 머리와 강력한 턱 덕분에 단단한 껍데기를 가진 먹이도 깨뜨린다.",
+          "en": "Its large head and powerful jaws help crush hard-shelled prey.",
+          "source": "https://www.noaa.gov/"
+        },
+        {
+          "ko": "수천 킬로미터에 이르는 대양 회유를 하며 태어난 해변 근처로 돌아온다.",
+          "en": "Undertakes long oceanic migrations and returns toward natal regions to nest.",
+          "source": "https://commons.wikimedia.org/wiki/File:Caretta_caretta_-_Loggerhead_sea_turtle.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Caretta_caretta_-_Loggerhead_sea_turtle.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "붉은바다거북 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "등갑과 머리, 앞지느러미 윤곽이 명확해 거북 실루엣을 표현하기 좋다."
+      },
+      "fame": 5,
+      "confidence": "high",
+      "sources": [
+        "https://www.noaa.gov/",
+        "https://commons.wikimedia.org/wiki/File:Caretta_caretta_-_Loggerhead_sea_turtle.jpg"
+      ]
+    },
+    {
+      "id": "carcharodon_carcharias_great_white",
+      "name_ko": "백상아리",
+      "name_en": "Great white shark",
+      "sci": "Carcharodon carcharias",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "epipelagic",
+      "depth_m": {
+        "min": 0,
+        "max": 200,
+        "typical": 190
+      },
+      "length_m": {
+        "avg": 4.0,
+        "max": 6.0
+      },
+      "size_label_ko": "몸길이 약 4.0m",
+      "size_label_en": "Body length about 4.0 m",
+      "silhouette": {
+        "body_plan": "원뿔형 주둥이와 삼각형 등지느러미, 초승달에 가까운 꼬리지느러미를 지닌 대형 상어",
+        "proportions": "1:0.24:0.22",
+        "key_parts_ko": [
+          "원뿔처럼 뾰족한 주둥이",
+          "삼각형 제1등지느러미",
+          "거의 대칭에 가까운 꼬리지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 두툼하고 유선형인 몸통 앞에 원뿔형 주둥이가 자리하며 등 중앙에 삼각형 등지느러미가 뚜렷하게 솟아 있다. 몸통 뒤쪽에는 위아래 균형이 잡힌 꼬리지느러미가 자리하고 측면에는 넓은 가슴지느러미가 뻗는다."
+      },
+      "color": {
+        "base_rgb": [
+          85,
+          95,
+          110
+        ],
+        "accent_rgb": [
+          245,
+          248,
+          250
+        ],
+        "pattern_ko": "등면은 회색·청회색이고 배면은 흰색으로 측면에서 뚜렷한 명암 경계를 만든다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "fast",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "몸통 뒷부분과 꼬리지느러미를 좌우로 흔들며 힘차게 순항하고 먹이를 노릴 때는 빠르게 가속한다. 표층과 연안·외양 수층을 오가며 이동한다."
+      },
+      "behavior": {
+        "light_response_ko": "빛이 드는 수층에서 시력과 후각·전기수용 감각으로 먹이를 탐색한다.",
+        "threat_response_ko": "높은 유영 속도와 기동력으로 위협에 대응한다.",
+        "feeding_ko": "어류, 연골어류, 해양 포유류, 바다거북 등 성장 단계와 서식지에 따라 다양한 먹이를 사냥한다."
+      },
+      "facts": [
+        {
+          "ko": "측면의 회색과 흰색 경계가 물속에서 시선을 흐리는 역음영 효과를 낸다.",
+          "en": "Its gray-and-white flank boundary creates countershading in open water.",
+          "source": "https://www.fishbase.se/summary/Carcharodon-carcharias.html"
+        },
+        {
+          "ko": "장거리 외양 이동을 수행하는 대표적인 대형 포식 상어다.",
+          "en": "A wide-ranging pelagic apex predator capable of long-distance migrations.",
+          "source": "https://commons.wikimedia.org/wiki/File:White_shark.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:White_shark.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "백상아리 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "뾰족한 주둥이와 삼각형 등지느러미, 꼬리지느러미로 직관적인 대형 상어 실루엣을 만든다."
+      },
+      "fame": 5,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Carcharodon-carcharias.html",
+        "https://commons.wikimedia.org/wiki/File:White_shark.jpg"
+      ]
+    },
+    {
+      "id": "thunnus_albacares_yellowfin",
+      "name_ko": "황다랑어",
+      "name_en": "Yellowfin tuna",
+      "sci": "Thunnus albacares",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 230
+      },
+      "length_m": {
+        "avg": 1.5,
+        "max": 2.4
+      },
+      "size_label_ko": "몸길이 약 1.5m",
+      "size_label_en": "Body length about 1.5 m",
+      "silhouette": {
+        "body_plan": "매끈한 방추형 몸통과 길게 늘어진 제2등지느러미·뒷지느러미, 꼬리 앞 잔지느러미 열",
+        "proportions": "1:0.28:0.2",
+        "key_parts_ko": [
+          "길쭉하게 뻗은 제2등지느러미와 뒷지느러미",
+          "초승달 모양 꼬리지느러미",
+          "꼬리 위아래 작은 잔지느러미들"
+        ],
+        "side_view_ko": "옆에서 보면 유선형 몸통 뒤쪽으로 길쭉하게 늘어진 제2등지느러미와 뒷지느러미가 낫처럼 뻗어 있다. 꼬리자루 앞부분 위아래에는 작은 잔지느러미들이 줄지어 있고 끝은 초승달 모양 꼬리지느러미로 끝난다."
+      },
+      "color": {
+        "base_rgb": [
+          25,
+          65,
+          110
+        ],
+        "accent_rgb": [
+          245,
+          205,
+          45
+        ],
+        "pattern_ko": "등은 짙은 금속성 남색이고 배는 은빛이며 길어진 지느러미와 잔지느러미에 선명한 노란색이 돈다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "fast",
+        "schooling": true,
+        "group_size": "수십",
+        "vertical_migration": true,
+        "description_ko": "거의 멈추지 않고 꼬리지느러미를 빠르게 좌우로 진동시키며 먼 거리를 유영한다. 비슷한 크기의 개체나 다른 다랑어·돌고래와 무리를 지어 이동하기도 한다."
+      },
+      "behavior": {
+        "light_response_ko": "표층과 중층 경계에서 시각을 이용해 먹이를 찾고 빠르게 접근한다.",
+        "threat_response_ko": "빠른 속도와 무리 이동으로 포식자를 따돌린다.",
+        "feeding_ko": "작은 물고기, 오징어, 갑각류를 빠른 추격전으로 잡아먹는다."
+      },
+      "facts": [
+        {
+          "ko": "성체가 되면 제2등지느러미와 뒷지느러미가 길게 자라 노란 낫 모양을 띤다.",
+          "en": "Adult second dorsal and anal fins elongate into a distinctive bright yellow sickle shape.",
+          "source": "https://www.fishbase.se/summary/Thunnus-albacares.html"
+        },
+        {
+          "ko": "꼬리자루 앞쪽 위아래에 작은 잔지느러미 열이 늘어선다.",
+          "en": "Features rows of small finlets along the upper and lower rear body before the tail.",
+          "source": "https://commons.wikimedia.org/wiki/File:Thunnus_albacares.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Thunnus_albacares.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "황다랑어 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "길게 뻗은 지느러미와 초승달 꼬리, 잔지느러미 열로 다랑어 실루엣을 살릴 수 있다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Thunnus-albacares.html",
+        "https://commons.wikimedia.org/wiki/File:Thunnus_albacares.jpg"
+      ]
+    },
+    {
+      "id": "bolinopsis_infundibulum_ctenophore",
+      "name_ko": "투구빗해파리",
+      "name_en": "Helmet ctenophore",
+      "sci": "Bolinopsis infundibulum",
+      "rank": "species",
+      "taxon_group": "ctenophore",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 300
+      },
+      "length_m": {
+        "avg": 0.12,
+        "max": 0.18
+      },
+      "size_label_ko": "몸길이 약 12cm",
+      "size_label_en": "Body length about 12 cm",
+      "silhouette": {
+        "body_plan": "두 개의 둥근 구강엽과 빗줄(comb rows)이 돋보이는 반투명 젤리형 빗해파리",
+        "proportions": "1:1.1:0.8",
+        "key_parts_ko": [
+          "둥글게 퍼진 구강엽 두 장",
+          "몸 표면을 따라 나 있는 빗줄",
+          "반투명한 젤리 몸체"
+        ],
+        "side_view_ko": "옆에서 보면 둥근 몸체 아래쪽으로 한 쌍의 넓은 엽(lobe)이 꽃잎처럼 감싸듯 퍼져 있다. 몸 옆면을 따라 섬모 빗줄이 이어지며 물속에서 부드러운 곡선 윤곽을 만든다."
+      },
+      "color": {
+        "base_rgb": [
+          205,
+          225,
+          240
+        ],
+        "accent_rgb": [
+          110,
+          210,
+          255
+        ],
+        "pattern_ko": "반투명한 연회색·청백색 몸체에 섬모 빛 산란과 발광이 어우러진다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "빗줄(comb rows) 및 내부 관 계통"
+        ],
+        "color_rgb": [
+          85,
+          205,
+          255
+        ],
+        "pattern_ko": "섬모 움직임과 자극에 따른 푸른빛·청록빛 발광",
+        "purpose_ko": "포식자 교란 또는 신호"
+      },
+      "motion": {
+        "style": "pulse",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "빗줄의 섬모 박동과 구강엽의 부드러운 움직임으로 물속을 천천히 부유하며 이동한다. 해류와 수층 변화에 따라 수직 위치를 조절하기도 한다."
+      },
+      "behavior": {
+        "light_response_ko": "약한 잔광이 남는 중층 상부와 어두운 중층에서 부유 생활을 한다.",
+        "threat_response_ko": "자극을 받으면 발광 신호를 내거나 물속에서 방향을 바꾸며 멀어진다.",
+        "feeding_ko": "작은 동물성 플랑크톤과 유생 등을 점액과 구강엽 흐름으로 잡아먹는다."
+      },
+      "facts": [
+        {
+          "ko": "자포가 아니라 섬모 빗줄과 점액으로 먹이를 잡는 빗해파리류다.",
+          "en": "A ctenophore that captures prey using ciliary comb rows and mucus rather than stinging cells.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "구강엽이 넓게 펼쳐진 실루엣이 일반적인 종 모양 해파리와 다르다.",
+          "en": "Wide oral lobes give it a distinct profile compared with typical bell jellies.",
+          "source": "https://commons.wikimedia.org/wiki/File:Bolinopsis_infundibulum.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Bolinopsis_infundibulum.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "투구빗해파리 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 3,
+        "reason_ko": "둥근 엽과 빗줄 선을 점·괄호·슬래시 문자로 표현하면 젤리 생물 느낌을 줄 수 있다."
+      },
+      "fame": 2,
+      "confidence": "medium",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://commons.wikimedia.org/wiki/File:Bolinopsis_infundibulum.jpg"
+      ]
+    },
+    {
+      "id": "istiophorus_platypterus_sailfish",
+      "name_ko": "돛새치",
+      "name_en": "Indo-Pacific sailfish",
+      "sci": "Istiophorus platypterus",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 380
+      },
+      "length_m": {
+        "avg": 2.2,
+        "max": 3.2
+      },
+      "size_label_ko": "몸길이 약 2.2m",
+      "size_label_en": "Body length about 2.2 m",
+      "silhouette": {
+        "body_plan": "길게 뻗은 창 모양 주둥이와 커다란 돛 모양 등지느러미를 가진 날렵한 경골어류",
+        "proportions": "1:0.55:0.15",
+        "key_parts_ko": [
+          "창처럼 길고 뾰족한 상악 돌기",
+          "몸통 길이만큼 길게 솟은 돛 모양 등지느러미",
+          "가늘고 뾰족한 가슴지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 길고 가느다란 창 모양 주둥이가 앞으로 뻗어 있고 등에는 커다란 돛 같은 등지느러미가 넓게 펼쳐져 있다. 뒤쪽으로 갈수록 가늘어지며 뾰족한 꼬리지느러미가 자리한다."
+      },
+      "color": {
+        "base_rgb": [
+          30,
+          70,
+          125
+        ],
+        "accent_rgb": [
+          220,
+          230,
+          240
+        ],
+        "pattern_ko": "등은 짙은 청남색이고 옆구리에는 푸른빛·은빛 세로줄 점무늬 열이 나타나며 배는 은백색이다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "fast",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "유선형 몸체와 꼬리를 빠르게 흔들며 외양을 질주한다. 유영 시 등지느러미를 접거나 펼쳐 자세 제어와 기동에 활용한다."
+      },
+      "behavior": {
+        "light_response_ko": "표층과 중층 사이의 먹이 수층을 오가며 시각적으로 먹이를 추적한다.",
+        "threat_response_ko": "높은 유영 속도와 날카로운 주둥이·기동력으로 대응한다.",
+        "feeding_ko": "정어리류, 멸치류, 오징어 등 소형 어류와 두족류를 사냥한다."
+      },
+      "facts": [
+        {
+          "ko": "몸길이에 비견될 만큼 큰 돛 모양 등지느러미가 실루엣의 핵심이다.",
+          "en": "Its large sail-like dorsal fin creates one of the most iconic profiles in the sea.",
+          "source": "https://www.fishbase.se/summary/Istiophorus-platypterus.html"
+        },
+        {
+          "ko": "긴 창 모양 주둥이와 날렵한 체형이 고속 유영에 적합하다.",
+          "en": "An elongated bill and streamlined body suit fast open-ocean swimming.",
+          "source": "https://commons.wikimedia.org/wiki/File:Istiophorus_platypterus.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Istiophorus_platypterus.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "돛새치 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "긴 부리와 높은 돛 지느러미가 합쳐져 아스키 아트에서 매우 쉽게 알아볼 수 있다."
+      },
+      "fame": 5,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Istiophorus-platypterus.html",
+        "https://commons.wikimedia.org/wiki/File:Istiophorus_platypterus.jpg"
+      ]
+    },
+    {
+      "id": "argyropelecus_hatchetfish",
+      "name_ko": "은도끼고기",
+      "name_en": "Marine hatchetfish",
+      "sci": "Argyropelecus",
+      "rank": "genus",
+      "taxon_group": "fish",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 460
+      },
+      "length_m": {
+        "avg": 0.08,
+        "max": 0.12
+      },
+      "size_label_ko": "몸길이 약 8cm",
+      "size_label_en": "Body length about 8 cm",
+      "silhouette": {
+        "body_plan": "도끼날처럼 칼날처럼 얇고 깊은 배쪽 용골과 위를 향한 관 모양 눈을 가진 소형 심해어",
+        "proportions": "1:1.25:0.15",
+        "key_parts_ko": [
+          "칼날처럼 깊고 얇은 배쪽 윤곽",
+          "위쪽을 향한 관 모양 눈",
+          "은빛 거울처럼 반사하는 측면"
+        ],
+        "side_view_ko": "옆에서 보면 앞쪽 몸통이 도끼날처럼 아래로 깊게 뻗어 있고 뒤쪽 꼬리자루는 가늘게 좁아진다. 머리 위쪽에는 위를 바라보는 눈이 자리하며 배 아래줄을 따라 발광기가 줄지어 있다."
+      },
+      "color": {
+        "base_rgb": [
+          185,
+          195,
+          210
+        ],
+        "accent_rgb": [
+          95,
+          205,
+          255
+        ],
+        "pattern_ko": "은빛 금속 광택이 강한 측면과 어두운 등, 배쪽 광포기 열이 특징적이다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "배쪽 및 체측 발광기(광포기)"
+        ],
+        "color_rgb": [
+          80,
+          200,
+          255
+        ],
+        "pattern_ko": "아래에서 오는 잔광에 맞춘 역조명 발광",
+        "purpose_ko": "위장(역조명 위장)"
+      },
+      "motion": {
+        "style": "fin_scull",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "중층 어둠 속에서 작은 지느러미를 미세하게 움직이며 수층에 머무르거나 천천히 이동한다. 위쪽을 향한 눈으로 머리 위 실루엣 먹이를 살핀다."
+      },
+      "behavior": {
+        "light_response_ko": "약한 하향광이 남아 있는 중층에서 위쪽 시야를 이용해 먹이를 찾는다.",
+        "threat_response_ko": "은빛 체측 반사와 배쪽 역조명 발광으로 아래쪽 포식자의 시선을 피한다.",
+        "feeding_ko": "중층에 떠다니는 소형 갑각류, 요각류, 치어 등을 포식한다."
+      },
+      "facts": [
+        {
+          "ko": "배쪽 발광기가 위에서 내려오는 빛 밝기에 맞춰 빛을 내 실루엣을 지운다.",
+          "en": "Ventral photophores match overhead light to conceal its silhouette from below.",
+          "source": "https://www.fishbase.se/"
+        },
+        {
+          "ko": "도끼날을 닮은 깊고 납작한 체형이 이름의 유래가 되었다.",
+          "en": "A deep, laterally compressed body gives it its hatchet-like silhouette.",
+          "source": "https://commons.wikimedia.org/wiki/File:Argyropelecus.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Argyropelecus.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "은도끼고기 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "도끼날처럼 아래로 뻗은 몸통과 가느다란 꼬리 대비가 아스키 아트로 표현하기 좋다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/",
+        "https://commons.wikimedia.org/wiki/File:Argyropelecus.jpg"
+      ]
+    },
+    {
+      "id": "regalecus_glesne_oarfish",
+      "name_ko": "산갈치",
+      "name_en": "Giant oarfish",
+      "sci": "Regalecus glesne",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 540
+      },
+      "length_m": {
+        "avg": 3.0,
+        "max": 8.0
+      },
+      "size_label_ko": "몸길이 약 3m 이상",
+      "size_label_en": "Body length about 3 m or more",
+      "silhouette": {
+        "body_plan": "매우 길고 측편된 리본형 몸통과 머리 위 붉은 볏 모양 등지느러미를 지닌 심해어",
+        "proportions": "1:0.08:0.04",
+        "key_parts_ko": [
+          "머리 위 붉은 볏 모양 등지느러미 줄기",
+          "길게 이어지는 은빛 리본형 몸통",
+          "실처럼 길게 뻗은 배지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 머리 앞쪽에서부터 붉은빛 지느러미 가닥들이 볏처럼 솟아오르고, 그 뒤로 길고 납작한 리본 모양 몸통이 길게 이어진다. 꼬리지느러미가 퇴화해 끝이 가늘게 빠지는 형태를 보인다."
+      },
+      "color": {
+        "base_rgb": [
+          210,
+          215,
+          225
+        ],
+        "accent_rgb": [
+          220,
+          55,
+          65
+        ],
+        "pattern_ko": "은빛 회백색 몸통에 어두운 세로줄·반점이 나타나며 지느러미는 선명한 붉은빛을 띤다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "긴 몸통 전체를 물결치듯 부드럽게 파동시키거나 수직에 가까운 자세로 천천히 유영한다. 깊은 수층에서 잔잔하게 떠다니듯 움직이는 모습이 관측된다."
+      },
+      "behavior": {
+        "light_response_ko": "햇빛이 거의 닿지 않는 중층에서 주로 생활하며 수면 근처로 올라오는 일은 드물다.",
+        "threat_response_ko": "별다른 공격 기관이 없어 긴 몸과 유영 회피로 위험을 피한다.",
+        "feeding_ko": "크릴, 새우류, 작은 갑각류 등 소형 부유성 생물을 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "가장 긴 경골어류 중 하나로 꼽히며 리본 같은 체형을 지닌다.",
+          "en": "Among the longest bony fishes, known for its elongated ribbon-like body.",
+          "source": "https://www.fishbase.se/summary/Regalecus-glesne.html"
+        },
+        {
+          "ko": "머리 위 붉은 지느러미 볏이 수중에서 독특한 색 대비를 만든다.",
+          "en": "Bright red fin rays above the head create a striking contrast in dark water.",
+          "source": "https://commons.wikimedia.org/wiki/File:Regalecus_glesne.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Regalecus_glesne.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "산갈치 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "긴 물결 선과 머리 위 붉은 볏 표현이 가능해 아스키 아트에서 매우 특징적이다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Regalecus-glesne.html",
+        "https://commons.wikimedia.org/wiki/File:Regalecus_glesne.jpg"
+      ]
+    },
+    {
+      "id": "watasenia_scintillans_firefly_squid",
+      "name_ko": "반딧불오징어",
+      "name_en": "Sparkling enope squid",
+      "sci": "Watasenia scintillans",
+      "rank": "species",
+      "taxon_group": "cephalopod",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 620
+      },
+      "length_m": {
+        "avg": 0.06,
+        "max": 0.08
+      },
+      "size_label_ko": "외투장 약 6cm",
+      "size_label_en": "Mantle length about 6 cm",
+      "silhouette": {
+        "body_plan": "작은 원뿔형 외투와 열 개의 팔, 발광기가 달린 소형 심해 오징어",
+        "proportions": "1:0.35:0.35",
+        "key_parts_ko": [
+          "원뿔형 외투와 끝쪽 지느러미",
+          "앞쪽으로 뻗은 열 개의 팔",
+          "팔 끝과 몸통 발광 점들"
+        ],
+        "side_view_ko": "옆에서 보면 뾰족한 원뿔 모양 외투 뒤쪽에 삼각형 지느러미가 달리고 앞쪽으로는 여러 개의 팔이 뻗어 있다. 어둠 속에서는 팔 끝과 복부·안구 주변의 발광점이 푸른빛으로 빛난다."
+      },
+      "color": {
+        "base_rgb": [
+          155,
+          65,
+          55
+        ],
+        "accent_rgb": [
+          70,
+          195,
+          255
+        ],
+        "pattern_ko": "적갈색·자갈색 바탕에 수많은 발광 기관이 점점이 박혀 있다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "팔 끝 발광기, 복부 및 안구 주변 발광기"
+        ],
+        "color_rgb": [
+          70,
+          195,
+          255
+        ],
+        "pattern_ko": "푸른빛 점멸 및 은은한 발광",
+        "purpose_ko": "위장, 신호, 포식자 혼란"
+      },
+      "motion": {
+        "style": "jet",
+        "speed": "medium",
+        "schooling": true,
+        "group_size": "수백 이상",
+        "vertical_migration": true,
+        "description_ko": "외투를 수축해 물을 뿜으며 추진하거나 지느러미를 이용해 유영한다. 밤이 되면 표층 근처로 상승하는 일주 수직 이동을 보인다."
+      },
+      "behavior": {
+        "light_response_ko": "빛 변화에 따라 수직 이동하며 산란기에는 연안 표층 부근에 모이기도 한다.",
+        "threat_response_ko": "발광 신호와 빠른 후퇴 유영으로 위협에 대응한다.",
+        "feeding_ko": "작은 갑각류와 어류 유생, 소형 오징어 등을 잡아먹는다."
+      },
+      "facts": [
+        {
+          "ko": "팔 끝과 몸통 곳곳에 발광 기관을 지녀 푸른빛을 내는 오징어다.",
+          "en": "Bears photophores on arm tips and body that produce blue bioluminescence.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "일주 수직 이동을 수행하는 대표적인 중층 두족류 중 하나다.",
+          "en": "A well-known mesopelagic cephalopod that performs diel vertical migration.",
+          "source": "https://commons.wikimedia.org/wiki/File:Watasenia_scintillans.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Watasenia_scintillans.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "반딧불오징어 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "외투와 팔, 발광 점 기호를 조합하면 작은 오징어 실루엣과 빛을 함께 표현할 수 있다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://commons.wikimedia.org/wiki/File:Watasenia_scintillans.jpg"
+      ]
+    },
+    {
+      "id": "macropinna_microstoma_barreleye",
+      "name_ko": "통안어",
+      "name_en": "Barreleye fish",
+      "sci": "Macropinna microstoma",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 710
+      },
+      "length_m": {
+        "avg": 0.1,
+        "max": 0.15
+      },
+      "size_label_ko": "몸길이 약 10cm",
+      "size_label_en": "Body length about 10 cm",
+      "silhouette": {
+        "body_plan": "투명한 머리 덮개 안에 녹색 관형 눈이 들어 있고 넓은 가슴지느러미를 가진 심해어",
+        "proportions": "1:0.35:0.25",
+        "key_parts_ko": [
+          "머리 앞쪽 투명한 돔 모양 보호막",
+          "머리 안쪽 녹색 원통형 눈",
+          "넓게 펼쳐진 가슴지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 뭉툭한 머리 앞부분 안쪽에 녹색 눈이 비쳐 보이고, 아래쪽 입 위에는 감각기관(나사기관) 흔적이 자리한다. 몸통 뒤쪽에는 작고 뒤로 물러난 등지느러미와 넓은 가슴지느러미가 보인다."
+      },
+      "color": {
+        "base_rgb": [
+          90,
+          75,
+          65
+        ],
+        "accent_rgb": [
+          95,
+          225,
+          130
+        ],
+        "pattern_ko": "갈색빛 몸통과 투명한 머리 막, 선명한 녹색 안구 색소가 대조를 이룬다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "fin_scull",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "넓은 가슴지느러미를 섬세하게 움직이며 물속에서 자세를 정교하게 유지한다. 먹이를 발견하면 눈을 위쪽에서 앞쪽으로 회전시키며 몸을 일으킨다."
+      },
+      "behavior": {
+        "light_response_ko": "빛이 거의 없는 중층에서 위쪽 실루엣을 감지하며 생활한다.",
+        "threat_response_ko": "투명한 머리 덮개가 자포 촉수 접촉으로부터 눈을 보호하는 구조로 해석된다.",
+        "feeding_ko": "관해파리 촉수에 걸린 작은 갑각류와 플랑크톤 등을 빼앗아 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "투명한 머리 덮개 안쪽에 녹색 눈이 자리한 독특한 해부 구조를 지닌다.",
+          "en": "Features tubular green eyes beneath a transparent fluid-filled head shield.",
+          "source": "https://www.mbari.org/"
+        },
+        {
+          "ko": "눈의 시선을 위쪽에서 전방으로 돌릴 수 있는 것으로 관찰되었다.",
+          "en": "Observed rotating its tubular eyes forward from an upward gaze when feeding.",
+          "source": "https://commons.wikimedia.org/wiki/File:Macropinna_microstoma.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Macropinna_microstoma.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "통안어 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "투명 머리 윤곽과 뒤로 물러난 지느러미 배치로 독특한 심해어 실루엣을 만들 수 있다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.mbari.org/",
+        "https://commons.wikimedia.org/wiki/File:Macropinna_microstoma.jpg"
+      ]
+    },
+    {
+      "id": "chlamydoselachus_anguineus_frilled_shark",
+      "name_ko": "주름상어",
+      "name_en": "Frilled shark",
+      "sci": "Chlamydoselachus anguineus",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 820
+      },
+      "length_m": {
+        "avg": 1.5,
+        "max": 2.0
+      },
+      "size_label_ko": "몸길이 약 1.5m",
+      "size_label_en": "Body length about 1.5 m",
+      "silhouette": {
+        "body_plan": "뱀장어처럼 길쭉한 몸통과 주름진 여섯 쌍의 아가미틈새를 지닌 원시적 상어",
+        "proportions": "1:0.12:0.12",
+        "key_parts_ko": [
+          "주름진 여섯 쌍의 아가미틈새",
+          "길고 뱀장어 같은 몸통",
+          "몸통 끝쪽에 자리한 등·뒷지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 가늘고 길쭉한 몸통 앞쪽 옆면에 주름진 아가미틈새 여섯 개가 뚜렷하게 겹쳐 보인다. 등지느러미와 뒷지느러미가 몸통 뒤쪽 끝 근처에 마주 보듯 자리 잡은 점이 특징이다."
+      },
+      "color": {
+        "base_rgb": [
+          85,
+          70,
+          65
+        ],
+        "accent_rgb": [
+          140,
+          115,
+          105
+        ],
+        "pattern_ko": "어두운 갈색·회갈색 바탕에 주름진 아가미 경계가 선명하다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "뱀장어처럼 몸통 전체를 길게 구불거리며 느릿느릿 유영한다. 길게 늘어난 턱과 삼첨두 이빨로 먹이를 한 번에 삼키는 사냥 방식이 알려져 있다."
+      },
+      "behavior": {
+        "light_response_ko": "중층에서 점심해층 상부에 이르는 어두운 수층에서 서식한다.",
+        "threat_response_ko": "유연한 몸통과 깊은 수층 서식으로 외부 접근을 피한다.",
+        "feeding_ko": "오징어류, 소형 상어, 경골어류 등을 삼키듯 포식한다."
+      },
+      "facts": [
+        {
+          "ko": "여섯 쌍의 주름진 아가미틈새가 첫 번째 틈새에서 목 아래로 이어진다.",
+          "en": "Six pairs of frilly gill slits span across the throat, with the first pair meeting below.",
+          "source": "https://www.fishbase.se/summary/Chlamydoselachus-anguineus.html"
+        },
+        {
+          "ko": "등지느러미와 뒷지느러미가 몸통 뒤쪽 끝 근처에 자리한다.",
+          "en": "Dorsal and anal fins sit far back near the elongated tail region.",
+          "source": "https://commons.wikimedia.org/wiki/File:Chlamydoselachus_anguineus.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Chlamydoselachus_anguineus.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "주름상어 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "길쭉한 몸통과 뒤쪽 지느러미 위치, 아가미 주름 표현으로 특이한 상어임을 보여준다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Chlamydoselachus-anguineus.html",
+        "https://commons.wikimedia.org/wiki/File:Chlamydoselachus_anguineus.jpg"
+      ]
+    },
+    {
+      "id": "chauliodus_sloani_viperfish",
+      "name_ko": "독사고기",
+      "name_en": "Sloane's viperfish",
+      "sci": "Chauliodus sloani",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "mesopelagic",
+      "depth_m": {
+        "min": 200,
+        "max": 1000,
+        "typical": 930
+      },
+      "length_m": {
+        "avg": 0.25,
+        "max": 0.35
+      },
+      "size_label_ko": "몸길이 약 25cm",
+      "size_label_en": "Body length about 25 cm",
+      "silhouette": {
+        "body_plan": "길고 날카로운 송곳니와 등 앞쪽에서 길게 뻗은 등지느러미 가시를 지닌 심해어",
+        "proportions": "1:0.16:0.1",
+        "key_parts_ko": [
+          "입 밖으로 뻗은 길고 날카로운 이빨",
+          "머리 뒤 등쪽에서 길게 뻗은 지느러미 가시",
+          "옆구리를 따라 이어진 발광 점 열"
+        ],
+        "side_view_ko": "옆에서 보면 큰 입에 길고 뾰족한 이빨들이 돋보이고, 등 앞쪽에서는 길게 늘어진 등지느러미 가시가 뒤로 뻗어 있다. 가늘고 긴 몸통 옆줄과 배 아래를 따라 발광점이 줄지어 있다."
+      },
+      "color": {
+        "base_rgb": [
+          55,
+          65,
+          85
+        ],
+        "accent_rgb": [
+          85,
+          215,
+          255
+        ],
+        "pattern_ko": "짙은 은회색·흑갈색 몸통에 육각형 비늘 무늬와 발광 점 열이 배치된다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "배쪽 및 측면 발광기, 등지느러미 가시 끝 발광 기관"
+        ],
+        "color_rgb": [
+          85,
+          215,
+          255
+        ],
+        "pattern_ko": "푸른빛·청록빛 발광",
+        "purpose_ko": "먹이 유인 및 역조명 위장"
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "medium",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "중층 어둠 속에서 몸을 흔들며 이동하고, 먹이를 노릴 때는 정지 상태를 유지하거나 빠르게 돌진한다. 밤에는 얕은 수층으로 올라오기도 한다."
+      },
+      "behavior": {
+        "light_response_ko": "일주 수직 이동을 하며 어두운 수층에서 먹이를 탐색한다.",
+        "threat_response_ko": "어두운 체색과 발광 신호, 날카로운 이빨로 방어와 포식을 수행한다.",
+        "feeding_ko": "중층의 마이토피드(샛비늘치류), 새우류, 소형 어류 등을 잡아먹는다."
+      },
+      "facts": [
+        {
+          "ko": "큰 이빨과 길게 뻗은 등지느러미 가시가 강렬한 실루엣을 만든다.",
+          "en": "Prominent fangs and an elongated first dorsal fin ray give it a dramatic profile.",
+          "source": "https://www.fishbase.se/summary/Chauliodus-sloani.html"
+        },
+        {
+          "ko": "몸통 측면을 따라 배열된 발광 기관이 어둠 속에서 선을 이룬다.",
+          "en": "Rows of photophores line the flanks and belly in the dark mesopelagic zone.",
+          "source": "https://commons.wikimedia.org/wiki/File:Chauliodus_sloani.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Chauliodus_sloani.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "독사고기 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "긴 이빨과 등지느러미 가시 돌기를 아스키 기호로 표현하면 강렬한 실루엣이 나온다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Chauliodus-sloani.html",
+        "https://commons.wikimedia.org/wiki/File:Chauliodus_sloani.jpg"
+      ]
+    },
+    {
+      "id": "mitsukurina_owstoni_goblin_shark",
+      "name_ko": "고블린샤크",
+      "name_en": "Goblin shark",
+      "sci": "Mitsukurina owstoni",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 1050
+      },
+      "length_m": {
+        "avg": 3.0,
+        "max": 4.0
+      },
+      "size_label_ko": "몸길이 약 3.0m",
+      "size_label_en": "Body length about 3.0 m",
+      "silhouette": {
+        "body_plan": "길고 납작한 주둥이 돌기와 앞으로 돌출 가능한 턱 구조를 가진 심해 상어",
+        "proportions": "1:0.2:0.15",
+        "key_parts_ko": [
+          "길고 평평하게 뻗은 주둥이(rostrum)",
+          "앞으로 내밀 수 있는 턱과 가늘고 뾰족한 이빨",
+          "길게 늘어진 위꼬리지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 머리 앞쪽에서 길고 납작한 주둥이가 수평에 가깝게 뻗어 있고 그 아래에 턱이 자리한다. 몸통 뒤쪽으로는 상엽이 길게 뻗은 꼬리지느러미가 이어지며 두 개의 등지느러미가 비교적 낮고 둥글게 자리한다."
+      },
+      "color": {
+        "base_rgb": [
+          185,
+          130,
+          135
+        ],
+        "accent_rgb": [
+          150,
+          110,
+          120
+        ],
+        "pattern_ko": "연분홍빛·회분홍빛을 띠는 연한 피부 아래 혈관이 비쳐 독특한 색감을 낸다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "길쭉한 몸통과 꼬리를 느릿느릿 흔들며 깊은 수층을 순항한다. 먹이가 가까이 오면 턱을 앞으로 뻗어 빠르게 낚아채는 포식 동작을 보인다."
+      },
+      "behavior": {
+        "light_response_ko": "햇빛이 닿지 않는 깊은 수층에서 전기수용 감각을 활용해 먹이를 찾는다.",
+        "threat_response_ko": "느린 평상시 유영과 기습적인 턱 돌출 포식을 결합한다.",
+        "feeding_ko": "심해 어류, 두족류, 갑각류 등 저서 및 중·점심해 먹이를 사냥한다."
+      },
+      "facts": [
+        {
+          "ko": "납작하게 길어진 주둥이에 전기감각 기관이 분포해 먹이를 감지한다.",
+          "en": "Its flattened elongated snout houses electroreceptive organs for detecting prey.",
+          "source": "https://www.fishbase.se/summary/Mitsukurina-owstoni.html"
+        },
+        {
+          "ko": "턱을 앞으로 뻗을 수 있는 독특한 턱 관절 구조를 지닌다.",
+          "en": "Possesses protrusible jaws that snap forward to capture prey.",
+          "source": "https://commons.wikimedia.org/wiki/File:Mitsukurina_owstoni.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Mitsukurina_owstoni.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "고블린샤크 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "길게 뻗은 주둥이와 앞쪽 턱 돌출 형태가 아스키 아트에서 매우 인상적이다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Mitsukurina-owstoni.html",
+        "https://commons.wikimedia.org/wiki/File:Mitsukurina_owstoni.jpg"
+      ]
+    },
+    {
+      "id": "vampyroteuthis_infernalis",
+      "name_ko": "흡혈오징어",
+      "name_en": "Vampire squid",
+      "sci": "Vampyroteuthis infernalis",
+      "rank": "species",
+      "taxon_group": "cephalopod",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 1250
+      },
+      "length_m": {
+        "avg": 0.15,
+        "max": 0.3
+      },
+      "size_label_ko": "몸길이 약 15–30cm",
+      "size_label_en": "Body length about 15–30 cm",
+      "silhouette": {
+        "body_plan": "귀 모양 지느러미 한 쌍과 여덟 개의 팔을 연결하는 어두운 막(web)을 가진 심해 두족류",
+        "proportions": "1:0.7:0.7",
+        "key_parts_ko": [
+          "외투 양옆 귀 모양 지느러미",
+          "팔 사이를 잇는 우산 같은 막",
+          "눈 근처와 지느러미 기부의 발광 기관"
+        ],
+        "side_view_ko": "옆에서 보면 둥근 외투 양쪽에 귀처럼 달린 한 쌍의 지느러미가 있고 앞쪽으로는 팔들이 막으로 이어져 펼쳐진다. 위협을 받으면 팔과 막을 뒤집어 머리 위로 감싸는 자세를 취하기도 한다."
+      },
+      "color": {
+        "base_rgb": [
+          115,
+          30,
+          45
+        ],
+        "accent_rgb": [
+          75,
+          205,
+          255
+        ],
+        "pattern_ko": "짙은 적갈색·흑자색 몸체에 푸른빛 발광 기관과 밝은 눈이 대비된다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "지느러미 기부 및 팔 끝 발광 기관"
+        ],
+        "color_rgb": [
+          75,
+          205,
+          255
+        ],
+        "pattern_ko": "푸른빛 점멸 및 발광 점액 분비",
+        "purpose_ko": "포식자 교란 및 시선 유도"
+      },
+      "motion": {
+        "style": "fin_scull",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "외투 양옆의 귀 모양 지느러미를 펄럭이며 물속에서 부드럽게 자세를 잡는다. 빠른 도주 대신 발광 신호와 방어 자세로 대응한다."
+      },
+      "behavior": {
+        "light_response_ko": "저산소·무광 환경인 점심해층에서 에너지 효율적인 생활을 한다.",
+        "threat_response_ko": "발광 점액 분비나 팔을 뒤집어 몸을 감싸는 방어 행동을 보인다.",
+        "feeding_ko": "해양 눈 등 부유하는 유기물 입자와 작은 무척추동물 잔해를 수집해 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "오징어와 문어의 특징을 함께 지닌 독립된 목(Vampyromorphida)의 생물이다.",
+          "en": "Belongs to its own order combining traits reminiscent of both squids and octopuses.",
+          "source": "https://www.mbari.org/"
+        },
+        {
+          "ko": "방해받으면 팔 막을 뒤집어 망토처럼 몸을 감싸는 행동이 알려져 있다.",
+          "en": "Can invert its webbing to cloak itself in a defensive posture.",
+          "source": "https://commons.wikimedia.org/wiki/File:Vampyroteuthis_infernalis.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Vampyroteuthis_infernalis.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "흡혈오징어 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "귀 모양 지느러미와 펼쳐진 팔 막 윤곽이 아스키 아트에서 개성 있게 표현된다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.mbari.org/",
+        "https://commons.wikimedia.org/wiki/File:Vampyroteuthis_infernalis.jpg"
+      ]
+    },
+    {
+      "id": "eurypharynx_pelecanoides_gulper_eel",
+      "name_ko": "펠리컨장어",
+      "name_en": "Gulper eel",
+      "sci": "Eurypharynx pelecanoides",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 1500
+      },
+      "length_m": {
+        "avg": 0.75,
+        "max": 1.0
+      },
+      "size_label_ko": "몸길이 약 75cm",
+      "size_label_en": "Body length about 75 cm",
+      "silhouette": {
+        "body_plan": "비대하게 큰 주머니 모양 턱과 채찍처럼 길게 가늘어지는 꼬리를 지닌 심해 장어류",
+        "proportions": "1:0.35:0.12",
+        "key_parts_ko": [
+          "머리보다 훨씬 길고 크게 열리는 턱 주머니",
+          "채찍처럼 가늘고 긴 꼬리",
+          "꼬리 끝의 작은 발광 기관"
+        ],
+        "side_view_ko": "옆에서 보면 앞쪽 머리·턱 부위가 크게 부풀어 오를 수 있는 구조이고 뒤로는 채찍처럼 가늘고 긴 꼬리가 길게 이어진다. 꼬리 끝에는 작은 발광 부위가 자리한다."
+      },
+      "color": {
+        "base_rgb": [
+          20,
+          22,
+          28
+        ],
+        "accent_rgb": [
+          255,
+          120,
+          150
+        ],
+        "pattern_ko": "전체적으로 짙은 흑갈색·검정색이며 꼬리 끝 발광 기관이 붉은빛·분홍빛으로 빛난다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "꼬리 끝 발광 기관"
+        ],
+        "color_rgb": [
+          255,
+          115,
+          145
+        ],
+        "pattern_ko": "꼬리 끝 발광 점멸",
+        "purpose_ko": "먹이 유인"
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "가늘고 긴 꼬리를 물결치듯 흔들며 깊은 물속을 천천히 이동한다. 큰 먹이를 마주치면 거대한 턱을 넓게 벌려 삼킨다."
+      },
+      "behavior": {
+        "light_response_ko": "햇빛이 없는 깊은 점심해층에서 서식한다.",
+        "threat_response_ko": "어두운 몸색과 깊은 수심 서식으로 포식자의 시선을 피한다.",
+        "feeding_ko": "자신보다 큰 어류, 갑각류, 두족류 등 다양한 심해 먹이를 거대한 입으로 삼킨다."
+      },
+      "facts": [
+        {
+          "ko": "턱뼈가 길게 발달해 입을 크게 벌릴 수 있는 독특한 해부 구조를 지닌다.",
+          "en": "Possesses oversized jaws capable of engulfing large prey in deep waters.",
+          "source": "https://www.fishbase.se/summary/Eurypharynx-pelecanoides.html"
+        },
+        {
+          "ko": "꼬리 끝이 가늘게 뻗어 채찍 같은 실루엣을 만든다.",
+          "en": "A long, whip-like tail tapers far behind the large jaw region.",
+          "source": "https://commons.wikimedia.org/wiki/File:Eurypharynx_pelecanoides.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Eurypharynx_pelecanoides.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "펠리컨장어 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "큰 턱 윤곽과 가늘게 이어지는 꼬리 선이 아스키 아트로 강렬한 대비를 만든다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Eurypharynx-pelecanoides.html",
+        "https://commons.wikimedia.org/wiki/File:Eurypharynx_pelecanoides.jpg"
+      ]
+    },
+    {
+      "id": "somniosus_microcephalus_greenland_shark",
+      "name_ko": "그린란드상어",
+      "name_en": "Greenland shark",
+      "sci": "Somniosus microcephalus",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 1750
+      },
+      "length_m": {
+        "avg": 3.5,
+        "max": 5.5
+      },
+      "size_label_ko": "몸길이 약 3.5m",
+      "size_label_en": "Body length about 3.5 m",
+      "silhouette": {
+        "body_plan": "육중하고 둥그스름한 몸통과 작은 지느러미를 지닌 대형 한대·심해 상어",
+        "proportions": "1:0.25:0.24",
+        "key_parts_ko": [
+          "묵직하고 통통한 원통형 몸통",
+          "비교적 작고 둥근 등·가슴지느러미",
+          "두툼한 꼬리지느러미"
+        ],
+        "side_view_ko": "옆에서 보면 굵고 묵직한 몸통에 둥근 주둥이와 작은 눈, 비교적 짧은 지느러미들이 조용히 배치되어 있다. 몸통 뒤쪽으로는 두툼한 꼬리지느러미가 이어지며 전체적으로 둔중하고 안정적인 옆모습을 보인다."
+      },
+      "color": {
+        "base_rgb": [
+          75,
+          65,
+          60
+        ],
+        "accent_rgb": [
+          120,
+          110,
+          105
+        ],
+        "pattern_ko": "짙은 회갈색·흑갈색 바탕에 옅은 점이나 가로줄 무늬가 희미하게 나타나기도 한다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": true,
+        "description_ko": "꼬리를 아주 느리고 규칙적으로 흔들며 차가운 심해와 한대 수층을 천천히 순항한다. 대사 속도가 매우 느린 편으로 알려져 있다."
+      },
+      "behavior": {
+        "light_response_ko": "차가운 수온과 어두운 환경에서 주로 서식하며 계절·수심에 따라 이동한다.",
+        "threat_response_ko": "둔중한 체구와 깊은 수심 서식으로 포식 압력이 낮다.",
+        "feeding_ko": "어류, 가오리류, 해양 포유류 사체·먹이, 무척추동물 등 폭넓게 섭식한다."
+      },
+      "facts": [
+        {
+          "ko": "극도로 느린 성장과 대사, 매우 긴 수명으로 널리 알려진 척추동물이다.",
+          "en": "Renowned for slow metabolism, slow growth, and extreme longevity.",
+          "source": "https://www.fishbase.se/summary/Somniosus-microcephalus.html"
+        },
+        {
+          "ko": "차가운 심해 환경에서 느릿느릿 순항하는 묵직한 체형을 지닌다.",
+          "en": "A heavy-bodied shark adapted to cold high-latitude and deep waters.",
+          "source": "https://commons.wikimedia.org/wiki/File:Somniosus_microcephalus.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Somniosus_microcephalus.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "그린란드상어 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "통통하고 묵직한 상어 몸통과 느린 유영 감각으로 깊은 바다의 무게감을 줄 수 있다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Somniosus-microcephalus.html",
+        "https://commons.wikimedia.org/wiki/File:Somniosus_microcephalus.jpg"
+      ]
+    },
+    {
+      "id": "atolla_wyvillei_crown_jellyfish",
+      "name_ko": "심해붉은해파리",
+      "name_en": "Atolla jellyfish",
+      "sci": "Atolla wyvillei",
+      "rank": "species",
+      "taxon_group": "cnidarian",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 2000
+      },
+      "length_m": {
+        "avg": 0.15,
+        "max": 0.2
+      },
+      "size_label_ko": "갓 지름 약 15cm",
+      "size_label_en": "Bell diameter about 15 cm",
+      "silhouette": {
+        "body_plan": "갓 테두리에 왕관 같은 홈(관구)과 한 개의 길쭉한 촉수가 돋보이는 심해 관해파리류·왕관해파리류",
+        "proportions": "1:1.6:1",
+        "key_parts_ko": [
+          "갓 둘레를 따라 나뉜 홈(coronal groove)",
+          "갓 아래로 길게 뻗은 한 가닥의 긴 촉수",
+          "갓 테두리 주변의 짧은 촉수들"
+        ],
+        "side_view_ko": "옆에서 보면 둥글고 깊은 갓 위쪽에 홈이 파여 왕관 같은 윤곽을 만들고, 아래쪽으로는 다른 촉수들보다 유독 길게 늘어진 촉수 한 가닥이 시선을 끈다. 어둠 속에서 발광 신호가 깜빡이기도 한다."
+      },
+      "color": {
+        "base_rgb": [
+          155,
+          25,
+          35
+        ],
+        "accent_rgb": [
+          85,
+          210,
+          255
+        ],
+        "pattern_ko": "선명한 짙은 붉은색·암적색 갓과 푸른빛 발광 섬광이 대비된다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "갓 주변 및 촉수 부위 발광 기관"
+        ],
+        "color_rgb": [
+          85,
+          210,
+          255
+        ],
+        "pattern_ko": "연속적인 회전성 푸른빛 섬광('알람' 발광)",
+        "purpose_ko": "더 큰 포식자를 불러 포식자를 공격하게 유도"
+      },
+      "motion": {
+        "style": "pulse",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "갓을 규칙적으로 좁혔다 넓히며 부유하고, 자극을 받으면 갓 둘레를 따라 푸른빛 섬광을 연쇄적으로 점멸시킨다."
+      },
+      "behavior": {
+        "light_response_ko": "햇빛이 없는 깊은 점심해층에서 서식하며 어둠 속에서 발광 신호를 활용한다.",
+        "threat_response_ko": "푸른빛 점멸 신호로 주변의 더 큰 포식자를 끌어들이는 독특한 방어 전략을 보인다.",
+        "feeding_ko": "긴 촉수에 달린 자포로 소형 갑각류와 부유 무척추동물을 포획한다."
+      },
+      "facts": [
+        {
+          "ko": "위협을 받으면 푸른빛 섬광을 돌려 '경보등'처럼 빛낸다고 알려져 있다.",
+          "en": "Produces a spinning ring of blue flashes when disturbed, nicknamed a burglar alarm.",
+          "source": "https://www.mbari.org/"
+        },
+        {
+          "ko": "짙은 붉은색 색소는 붉은빛이 닿지 않는 심해에서 위장 역할을 한다.",
+          "en": "Deep red pigmentation blends into dark waters where red wavelengths are absent.",
+          "source": "https://commons.wikimedia.org/wiki/File:Atolla_wyvillei.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Atolla_wyvillei.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "심해붉은해파리 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "왕관 같은 갓 홈과 길게 늘어진 한 가닥 촉수로 다른 해파리와 차별화된다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.mbari.org/",
+        "https://commons.wikimedia.org/wiki/File:Atolla_wyvillei.jpg"
+      ]
+    },
+    {
+      "id": "anoplogaster_cornuta_fangtooth",
+      "name_ko": "송곳니고기",
+      "name_en": "Common fangtooth",
+      "sci": "Anoplogaster cornuta",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 2300
+      },
+      "length_m": {
+        "avg": 0.14,
+        "max": 0.18
+      },
+      "size_label_ko": "몸길이 약 14cm",
+      "size_label_en": "Body length about 14 cm",
+      "silhouette": {
+        "body_plan": "비율에 비해 매우 크고 날카로운 이빨과 굵은 머리, 측선 감각 기관이 돋보이는 심해어",
+        "proportions": "1:0.35:0.2",
+        "key_parts_ko": [
+          "입을 다물어도 드러나는 길고 날카로운 송곳니",
+          "크고 단단해 보이는 머리",
+          "측면을 가로지르는 감각 관(lateral line canal)"
+        ],
+        "side_view_ko": "옆에서 보면 큼직한 머리에 길고 날카로운 이빨들이 돋보이고, 뒤쪽으로 갈수록 몸통이 좁아지며 작은 지느러미들과 갈라진 꼬리지느러미가 자리한다. 옆구리에는 감각 통로가 선처럼 지나간다."
+      },
+      "color": {
+        "base_rgb": [
+          25,
+          22,
+          26
+        ],
+        "accent_rgb": [
+          110,
+          115,
+          125
+        ],
+        "pattern_ko": "어두운 갈흑색·흑색 체색과 거친 피부 질감이 특징이다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "깊고 어두운 물속에서 천천히 유영하며 수압 변화와 물결 진동을 감각 기관으로 포착한다. 먹이를 만나면 날카로운 이빨로 물고 삼킨다."
+      },
+      "behavior": {
+        "light_response_ko": "무광의 깊은 점심해층에서 주로 살아간다.",
+        "threat_response_ko": "어두운 체색과 민감한 측선 감각으로 어둠 속 접근을 감지한다.",
+        "feeding_ko": "소형 어류, 오징어, 갑각류 등 심해 먹이를 포식한다."
+      },
+      "facts": [
+        {
+          "ko": "몸 크기에 비해 매우 긴 이빨을 가져 강렬한 인상을 주는 심해어다.",
+          "en": "Known for disproportionately large, sharp teeth relative to its modest body size.",
+          "source": "https://www.fishbase.se/summary/Anoplogaster-cornuta.html"
+        },
+        {
+          "ko": "유어와 성체의 외형이 달라 과거 다른 종으로 여겨지기도 했다.",
+          "en": "Juveniles and adults look quite different and were once thought to be separate species.",
+          "source": "https://commons.wikimedia.org/wiki/File:Anoplogaster_cornuta.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Anoplogaster_cornuta.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "송곳니고기 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "큰 머리와 날카로운 이빨 선을 강조하면 아스키 아트로 강렬하게 표현된다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Anoplogaster-cornuta.html",
+        "https://commons.wikimedia.org/wiki/File:Anoplogaster_cornuta.jpg"
+      ]
+    },
+    {
+      "id": "enypniastes_eximia_pink_see_through_fantasia",
+      "name_ko": "붉은투명해삼",
+      "name_en": "Swimming sea cucumber",
+      "sci": "Enypniastes eximia",
+      "rank": "species",
+      "taxon_group": "echinoderm",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 2650
+      },
+      "length_m": {
+        "avg": 0.15,
+        "max": 0.25
+      },
+      "size_label_ko": "몸길이 약 15–25cm",
+      "size_label_en": "Body length about 15–25 cm",
+      "silhouette": {
+        "body_plan": "앞쪽 돛 모양 띠(sail)와 뒤쪽 날개 모양 막이 달린 부유성 심해 해삼",
+        "proportions": "1:0.65:0.45",
+        "key_parts_ko": [
+          "몸통 앞쪽 부채·돛처럼 펼쳐진 막",
+          "뒤쪽 날개처럼 뻗은 유영 막",
+          "속이 비치는 붉은빛 몸체"
+        ],
+        "side_view_ko": "옆에서 보면 둥근 몸통 위쪽 앞부분에 돛처럼 넓게 펼쳐진 막이 자리하고 뒤쪽으로도 날개처럼 뻗은 구조가 이어진다. 반투명한 붉은빛 몸체 안쪽 소화기관 윤곽이 은은하게 보인다."
+      },
+      "color": {
+        "base_rgb": [
+          195,
+          55,
+          65
+        ],
+        "accent_rgb": [
+          235,
+          130,
+          130
+        ],
+        "pattern_ko": "붉은빛·분홍빛을 띠며 일부 부위가 반투명하게 비친다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "체표 및 분비물 발광 반응(관측 사례)"
+        ],
+        "color_rgb": [
+          90,
+          210,
+          255
+        ],
+        "pattern_ko": "자극 시 발광 반응",
+        "purpose_ko": "위협 회피 및 교란"
+      },
+      "motion": {
+        "style": "pulse",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "앞쪽의 넓어진 막과 몸통을 부드럽게 움직이며 해저 바닥 위를 떠나 물속을 떠다니듯 유영한다. 필요에 따라 다시 해저 퇴적물 근처로 내려온다."
+      },
+      "behavior": {
+        "light_response_ko": "빛이 닿지 않는 깊은 수층에서 해저와 수중을 오가며 생활한다.",
+        "threat_response_ko": "유영으로 빠르게 떠오르거나 발광 반응을 보여 위협을 피한다.",
+        "feeding_ko": "해저 퇴적물이나 물속 유기물 입자에서 영양분을 섭취한다."
+      },
+      "facts": [
+        {
+          "ko": "대부분의 해삼과 달리 물속을 헤엄쳐 떠오를 수 있는 부유성 해삼이다.",
+          "en": "Unlike most sea cucumbers, it can swim up into the water column.",
+          "source": "https://www.mbari.org/"
+        },
+        {
+          "ko": "앞쪽의 넓게 퍼진 막 구조가 유영과 자세 제어에 도움을 준다.",
+          "en": "An expanded anterior veil helps propel and steer it through deep water.",
+          "source": "https://commons.wikimedia.org/wiki/File:Enypniastes_eximia.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Enypniastes_eximia.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "붉은투명해삼 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "앞쪽 돛 막과 둥근 몸통 윤곽이 독특해 아스키 아트에서 해삼과 다른 느낌을 준다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.mbari.org/",
+        "https://commons.wikimedia.org/wiki/File:Enypniastes_eximia.jpg"
+      ]
+    },
+    {
+      "id": "harriotta_raleighana_longnose_chimaera",
+      "name_ko": "긴코은상어",
+      "name_en": "Longnose chimaera",
+      "sci": "Harriotta raleighana",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 3000
+      },
+      "length_m": {
+        "avg": 0.9,
+        "max": 1.2
+      },
+      "size_label_ko": "몸길이 약 90cm",
+      "size_label_en": "Body length about 90 cm",
+      "silhouette": {
+        "body_plan": "새 부리처럼 길고 뾰족한 주둥이와 커다란 가슴지느러미, 채찍 같은 꼬리를 지닌 연골어류",
+        "proportions": "1:0.22:0.2",
+        "key_parts_ko": [
+          "길고 날카롭게 뻗은 주둥이",
+          "제1등지느러미 앞쪽 가시",
+          "넓게 뻗은 가슴지느러미와 가느다란 꼬리"
+        ],
+        "side_view_ko": "옆에서 보면 앞쪽으로 길쭉하게 뻗은 주둥이가 두드러지고, 등 앞쪽에는 가시를 품은 삼각형 등지느러미가 서 있다. 넓은 가슴지느러미 아래로 길고 가느다란 꼬리가 뒤로 이어진다."
+      },
+      "color": {
+        "base_rgb": [
+          115,
+          90,
+          80
+        ],
+        "accent_rgb": [
+          175,
+          155,
+          145
+        ],
+        "pattern_ko": "갈회색·적갈색 계열의 매끈한 피부와 연한 지느러미 가장자리를 보인다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "fin_scull",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "넓은 가슴지느러미를 부드럽게 움직이며 심해 사면과 저층 근처를 천천히 순항한다. 긴 주둥이로 바닥이나 물속 먹이를 탐색한다."
+      },
+      "behavior": {
+        "light_response_ko": "어둡고 차가운 깊은 수층과 해저 사면 인근에서 생활한다.",
+        "threat_response_ko": "등지느러미 가시와 수심 회피로 포식자에 대응한다.",
+        "feeding_ko": "갑각류, 연체동물, 소형 심해 어류 등 저서 및 저층 무척추동물을 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "길고 뾰족한 주둥이 끝에 감각기관이 모여 먹이 탐색을 돕는다.",
+          "en": "Its long pointed snout carries sensory pores that aid in locating prey.",
+          "source": "https://www.fishbase.se/summary/Harriotta-raleighana.html"
+        },
+        {
+          "ko": "상어와 같은 연골어류이지만 은상어목(Chimaeriformes)에 속한다.",
+          "en": "A cartilaginous fish belonging to chimaeras rather than true sharks.",
+          "source": "https://commons.wikimedia.org/wiki/File:Harriotta_raleighana.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Harriotta_raleighana.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "긴코은상어 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "긴 주둥이와 넓은 가슴지느러미, 가는 꼬리 선으로 실루엣을 뚜렷하게 잡을 수 있다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Harriotta-raleighana.html",
+        "https://commons.wikimedia.org/wiki/File:Harriotta_raleighana.jpg"
+      ]
+    },
+    {
+      "id": "bathynomus_giganteus_giant_isopod",
+      "name_ko": "거대심해등각류",
+      "name_en": "Giant isopod",
+      "sci": "Bathynomus giganteus",
+      "rank": "species",
+      "taxon_group": "crustacean",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 3350
+      },
+      "length_m": {
+        "avg": 0.3,
+        "max": 0.5
+      },
+      "size_label_ko": "몸길이 약 30–50cm",
+      "size_label_en": "Body length about 30–50 cm",
+      "silhouette": {
+        "body_plan": "단단한 마디 갑각과 여러 쌍의 다리, 꼬리 부채(pleotelson)를 지닌 대형 갑각류",
+        "proportions": "1:0.28:0.5",
+        "key_parts_ko": [
+          "겹쳐진 여러 마디의 등갑판",
+          "몸통 아래 뻗은 여러 쌍의 걷는다리",
+          "가시 돋친 꼬리 판 구조"
+        ],
+        "side_view_ko": "옆에서 보면 단단한 마디가 겹친 아치형 등껍질 아래로 여러 쌍의 다리가 줄지어 있고 뒤쪽에는 톱니 모양 꼬리 판이 자리한다. 앞쪽에는 더듬이와 튼튼한 구기 부속물이 있다."
+      },
+      "color": {
+        "base_rgb": [
+          155,
+          145,
+          165
+        ],
+        "accent_rgb": [
+          195,
+          185,
+          205
+        ],
+        "pattern_ko": "연한 보라빛·회분홍빛·담황색을 띠는 단단한 외골격이 특징이다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "crawl",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "해저 바닥 위를 다리로 천천히 걸어 다니며 먹이를 찾고, 때로는 수영다리(pleopods)를 움직여 짧은 유영을 하기도 한다."
+      },
+      "behavior": {
+        "light_response_ko": "빛이 없는 심해 저층에서 살아가며 먹이 냄새나 낙하물에 이끌린다.",
+        "threat_response_ko": "단단한 외골격 갑옷과 웅크리는 자세로 방어한다.",
+        "feeding_ko": "심해로 떨어진 사체, 무척추동물, 느린 저서 생물 등을 먹는 청소동물이자 포식자다."
+      },
+      "facts": [
+        {
+          "ko": "등각류 가운데 손꼽히는 대형 종으로 단단한 마디 갑각을 지닌다.",
+          "en": "One of the largest known isopods, armored with overlapping body segments.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "먹이가 드문 심해 환경에서 오랫동안 굶어도 버틸 수 있다.",
+          "en": "Adapted to survive long intervals between food falls in deep-sea habitats.",
+          "source": "https://commons.wikimedia.org/wiki/File:Bathynomus_giganteus.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Bathynomus_giganteus.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "거대심해등각류 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "마디진 등갑과 다리 열, 꼬리 판 구조가 아스키 아트에서 매우 직관적으로 그려진다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://commons.wikimedia.org/wiki/File:Bathynomus_giganteus.jpg"
+      ]
+    },
+    {
+      "id": "hydrolagus_ghost_shark",
+      "name_ko": "심해유령상어",
+      "name_en": "Ghost shark / Chimaera",
+      "sci": "Hydrolagus",
+      "rank": "genus",
+      "taxon_group": "fish",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 3650
+      },
+      "length_m": {
+        "avg": 0.7,
+        "max": 1.1
+      },
+      "size_label_ko": "몸길이 약 70cm–1.1m",
+      "size_label_en": "Body length about 70 cm–1.1 m",
+      "silhouette": {
+        "body_plan": "둥근 머리, 뾰족한 등지느러미 가시, 넓고 둥근 가슴지느러미와 채찍 같은 꼬리를 지닌 은상어류",
+        "proportions": "1:0.25:0.22",
+        "key_parts_ko": [
+          "제1등지느러미 앞쪽의 단단한 가시",
+          "부채처럼 넓게 펼쳐지는 가슴지느러미",
+          "가늘고 길게 뻗은 꼬리"
+        ],
+        "side_view_ko": "옆에서 보면 둥글게 곡선을 그리는 머리 뒤로 뾰족한 가시가 달린 등지느러미가 서 있고, 옆으로는 넓고 둥근 가슴지느러미가 펼쳐진다. 뒤쪽 꼬리는 가늘고 길게 이어지며 부드러운 실루엣을 만든다."
+      },
+      "color": {
+        "base_rgb": [
+          120,
+          115,
+          125
+        ],
+        "accent_rgb": [
+          185,
+          180,
+          190
+        ],
+        "pattern_ko": "회갈색·은회색·갈색 계열의 매끈한 체색과 어두운 지느러미 가장자리를 보인다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "fin_scull",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "큰 가슴지느러미를 날개처럼 부드럽게 젓듯 움직이며 깊은 수층 위나 해저 부근을 느긋하게 유영한다."
+      },
+      "behavior": {
+        "light_response_ko": "어두운 심해 수층과 사면 부근에서 생활한다.",
+        "threat_response_ko": "등지느러미 앞쪽 가시와 깊은 수심 서식으로 포식자를 경계한다.",
+        "feeding_ko": "저서 무척추동물, 갑각류, 연체동물, 작은 어류 등을 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "가슴지느러미를 새 날개처럼 펴고 젓듯 움직이는 유영 모습이 특징적이다.",
+          "en": "Swims with broad pectoral fins that flap smoothly like wings.",
+          "source": "https://www.fishbase.se/"
+        },
+        {
+          "ko": "상어와 가까운 계통이지만 별도의 은상어류 특징을 지닌다.",
+          "en": "A chimaeroid cartilaginous fish with distinct traits from true sharks.",
+          "source": "https://commons.wikimedia.org/wiki/File:Hydrolagus.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Hydrolagus.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "심해유령상어 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "넓은 가슴지느러미와 등가시, 긴 꼬리 선으로 은상어 실루엣을 살릴 수 있다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/",
+        "https://commons.wikimedia.org/wiki/File:Hydrolagus.jpg"
+      ]
+    },
+    {
+      "id": "bathypterois_grallator_tripod_fish",
+      "name_ko": "세발치고기",
+      "name_en": "Tripod fish",
+      "sci": "Bathypterois grallator",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "bathypelagic",
+      "depth_m": {
+        "min": 1000,
+        "max": 4000,
+        "typical": 3900
+      },
+      "length_m": {
+        "avg": 0.25,
+        "max": 0.35
+      },
+      "size_label_ko": "몸길이 약 25–35cm",
+      "size_label_en": "Body length about 25–35 cm",
+      "silhouette": {
+        "body_plan": "길게 늘어진 배지느러미 가시 두 개와 꼬리지느러미 하엽 가시로 해저에 서는 심해어",
+        "proportions": "1:1.1:0.15",
+        "key_parts_ko": [
+          "바닥을 지지하듯 길게 뻗은 배지느러미 가시",
+          "꼬리지느러미 아래쪽의 길쭉한 지느러미 가시",
+          "날개처럼 펼쳐지는 가슴지느러미 가시"
+        ],
+        "side_view_ko": "옆에서 보면 길게 자란 두 배지느러미 가시와 꼬리 아래쪽 가시가 삼발이처럼 바닥을 떠받친 듯 서 있는 모습이 인상적이다. 앞쪽을 향한 몸통과 꼬리가 비스듬히 떠 있는 독특한 자세를 만든다."
+      },
+      "color": {
+        "base_rgb": [
+          45,
+          42,
+          48
+        ],
+        "accent_rgb": [
+          175,
+          175,
+          185
+        ],
+        "pattern_ko": "어두운 갈흑색·흑색 몸통에 길게 늘어진 가느다란 지느러미 가시들이 돋보인다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "walk",
+        "speed": "still",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "해저 퇴적물 위에 길게 늘어진 지느러미 가시들을 꽂아 세우듯 서서 흐름을 향해 자세를 고정한다. 먹이가 다가오면 앞으로 낚아챈다."
+      },
+      "behavior": {
+        "light_response_ko": "빛이 없는 심해 저층에서 바닥을 발판 삼아 기다리는 매복형 생활을 한다.",
+        "threat_response_ko": "어두운 체색과 바닥 고정 자세로 포식자의 시선을 피한다.",
+        "feeding_ko": "해류에 실려 오는 소형 갑각류와 플랑크톤 등 부유 먹이를 잡아먹는다."
+      },
+      "facts": [
+        {
+          "ko": "길게 뻗은 지느러미 가시로 해저 바닥에 삼발이처럼 서 있는 모습이 유명하다.",
+          "en": "Uses elongated fin rays to stand on the seafloor like a tripod.",
+          "source": "https://www.fishbase.se/summary/Bathypterois-grallator.html"
+        },
+        {
+          "ko": "눈이 작아 시각보다 촉각과 흐름 감각에 크게 의존한다.",
+          "en": "Small eyes mean it relies heavily on tactile and flow cues rather than vision.",
+          "source": "https://commons.wikimedia.org/wiki/File:Bathypterois_grallator.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Bathypterois_grallator.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "세발치고기 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 5,
+        "reason_ko": "삼발이처럼 바닥에 닿는 긴 지느러미 가시 선이 아스키 아트에서 독보적이다."
+      },
+      "fame": 4,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Bathypterois-grallator.html",
+        "https://commons.wikimedia.org/wiki/File:Bathypterois_grallator.jpg"
+      ]
+    },
+    {
+      "id": "bathocyroe_fosteri_abyssal_ctenophore",
+      "name_ko": "심해빗해파리",
+      "name_en": "Abyssal comb jelly",
+      "sci": "Bathocyroe fosteri",
+      "rank": "species",
+      "taxon_group": "ctenophore",
+      "zone": "abyssopelagic",
+      "depth_m": {
+        "min": 4000,
+        "max": 6000,
+        "typical": 4200
+      },
+      "length_m": {
+        "avg": 0.08,
+        "max": 0.12
+      },
+      "size_label_ko": "몸길이 약 8–12cm",
+      "size_label_en": "Body length about 8–12 cm",
+      "silhouette": {
+        "body_plan": "투명한 젤리 몸체와 빗줄이 돋보이는 심해 부유성 빗해파리",
+        "proportions": "1:1.0:0.8",
+        "key_parts_ko": [
+          "투명한 젤리 몸체 윤곽",
+          "몸 표면을 가로지르는 빗줄",
+          "내부 소화·생식 기관의 은은한 색조"
+        ],
+        "side_view_ko": "옆에서 보면 둥글고 부드러운 투명 젤리 덩어리 옆면에 미세한 빗줄이 지나간다. 어두운 배경에서는 윤곽과 발광 빛이 은은하게 드러난다."
+      },
+      "color": {
+        "base_rgb": [
+          210,
+          225,
+          240
+        ],
+        "accent_rgb": [
+          95,
+          215,
+          255
+        ],
+        "pattern_ko": "투명한 유리·젤리 질감에 연한 붉은빛·분홍빛 내부 기관과 푸른 발광이 나타난다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "빗줄 및 체부 발광 기관"
+        ],
+        "color_rgb": [
+          95,
+          215,
+          255
+        ],
+        "pattern_ko": "푸른빛 점멸 발광",
+        "purpose_ko": "방어 및 교란"
+      },
+      "motion": {
+        "style": "pulse",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "빗줄의 섬모 박동으로 깊은 물속에서 부드럽게 부유하며 자세를 유지한다. 방해를 받으면 발광 빛을 내며 방향을 바꾼다."
+      },
+      "behavior": {
+        "light_response_ko": "햇빛이 전혀 없는 심해저층 수중에서 부유 생활을 한다.",
+        "threat_response_ko": "발광 섬광과 투명한 몸체로 포식자의 추적을 흐린다.",
+        "feeding_ko": "작은 부유성 갑각류와 플랑크톤을 점액과 엽 구조로 포획한다."
+      },
+      "facts": [
+        {
+          "ko": "빛이 전혀 없는 심해저층에서도 발견되는 부유성 빗해파리 중 하나다.",
+          "en": "A pelagic ctenophore recorded in deep abyssal waters far from sunlight.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "투명한 체질과 발광 신호가 어두운 심해 환경에 맞춰져 있다.",
+          "en": "Translucent tissues and bioluminescence suit life in pitch-dark deep water.",
+          "source": "https://www.mbari.org/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://www.mbari.org/",
+          "view": "side",
+          "license": "MBARI",
+          "note": "MBARI 심해 빗해파리 관측"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 3,
+        "reason_ko": "투명하고 부드러운 젤리 윤곽이라 점·괄호 기호로 은은하게 표현하기 좋다."
+      },
+      "fame": 2,
+      "confidence": "medium",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://www.mbari.org/"
+      ]
+    },
+    {
+      "id": "psychropotes_longicauda_sea_pig_rel",
+      "name_ko": "심해해삼",
+      "name_en": "Deep-sea cucumber",
+      "sci": "Psychropotes longicauda",
+      "rank": "species",
+      "taxon_group": "echinoderm",
+      "zone": "abyssopelagic",
+      "depth_m": {
+        "min": 4000,
+        "max": 6000,
+        "typical": 4550
+      },
+      "length_m": {
+        "avg": 0.2,
+        "max": 0.35
+      },
+      "size_label_ko": "몸길이 약 20–35cm",
+      "size_label_en": "Body length about 20–35 cm",
+      "silhouette": {
+        "body_plan": "뒤쪽으로 길게 뻗은 꼬리 부속물과 배쪽 관족(관발)을 지닌 심해 저서 해삼",
+        "proportions": "1:0.35:0.3",
+        "key_parts_ko": [
+          "뒤쪽으로 길게 뻗은 꼬리 돌기",
+          "배 아래 줄지어 난 관족",
+          "등쪽의 작은 돌기들"
+        ],
+        "side_view_ko": "옆에서 보면 둥근 몸통 뒤쪽으로 꼬리처럼 길게 뻗은 부속물이 이어지고, 배 아래에는 관족들이 바닥과 맞닿듯 줄지어 있다. 전체적으로 느릿하고 묵직한 저서 실루엣을 만든다."
+      },
+      "color": {
+        "base_rgb": [
+          110,
+          45,
+          75
+        ],
+        "accent_rgb": [
+          165,
+          95,
+          125
+        ],
+        "pattern_ko": "자갈색·적자색·갈색 계열의 단단하면서도 부드러운 체표를 보인다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "crawl",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "심해저 퇴적물 위를 배쪽 관족으로 천천히 기어 다니며 먹이를 찾는다. 뒤쪽 꼬리 돌기가 균형과 자세 제어에 관여한다."
+      },
+      "behavior": {
+        "light_response_ko": "극심한 고압과 저온이 유지되는 심해저층 바닥에서 생활한다.",
+        "threat_response_ko": "느린 이동과 저서 위장 색조로 포식 압력에 대응한다.",
+        "feeding_ko": "해저 퇴적물 속 유기물과 영양 입자를 섭식한다."
+      },
+      "facts": [
+        {
+          "ko": "심해저 바닥의 유기물을 섭식하며 퇴적물 순환에 기여하는 저서 생물이다.",
+          "en": "Benthic deposit feeder that helps cycle organic matter on abyssal plains.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "뒤쪽으로 길게 뻗은 꼬리 돌기가 독특한 옆모습을 만든다.",
+          "en": "An elongated posterior tail-like projection gives it a distinct profile.",
+          "source": "https://commons.wikimedia.org/wiki/File:Psychropotes_longicauda.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Psychropotes_longicauda.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "심해해삼 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "몸통과 뒤로 뻗은 꼬리 돌기, 아래쪽 관족 열로 저서 해삼 실루엣을 잡을 수 있다."
+      },
+      "fame": 2,
+      "confidence": "high",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://commons.wikimedia.org/wiki/File:Psychropotes_longicauda.jpg"
+      ]
+    },
+    {
+      "id": "coryphaenoides_armatus_abyssal_grenadier",
+      "name_ko": "심해민태",
+      "name_en": "Abyssal grenadier",
+      "sci": "Coryphaenoides armatus",
+      "rank": "species",
+      "taxon_group": "fish",
+      "zone": "abyssopelagic",
+      "depth_m": {
+        "min": 4000,
+        "max": 6000,
+        "typical": 4900
+      },
+      "length_m": {
+        "avg": 0.5,
+        "max": 0.9
+      },
+      "size_label_ko": "몸길이 약 50–90cm",
+      "size_label_en": "Body length about 50–90 cm",
+      "silhouette": {
+        "body_plan": "큰 머리와 둥근 주둥이, 뒤로 갈수록 가늘어지는 채찍 꼬리를 지닌 심해 저서 어류",
+        "proportions": "1:0.22:0.16",
+        "key_parts_ko": [
+          "큼직한 머리와 둥근 주둥이·턱밑 수염",
+          "높은 제1등지느러미와 길게 이어지는 지느러미",
+          "가늘게 빠지는 채찍 모양 꼬리"
+        ],
+        "side_view_ko": "옆에서 보면 앞쪽 머리가 굵고 단단해 보이며 턱 아래에는 작은 수염이 달린다. 등에는 비교적 높은 제1등지느러미가 서 있고 그 뒤로 몸통과 지느러미가 가늘어지며 길게 이어진다."
+      },
+      "color": {
+        "base_rgb": [
+          95,
+          85,
+          78
+        ],
+        "accent_rgb": [
+          150,
+          140,
+          130
+        ],
+        "pattern_ko": "회갈색·갈색 계열의 비늘 덮인 몸통과 어두운 지느러미 가장자리를 보인다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "해저 바닥에서 약간 떨어진 수층을 따라 몸통 뒷부분을 흔들며 천천히 순항한다. 먹이 냄새나 낙하물을 따라 모여드는 모습이 관찰된다."
+      },
+      "behavior": {
+        "light_response_ko": "고압·저온의 심해저층 바닥 근처에서 서식한다.",
+        "threat_response_ko": "어두운 체색과 깊은 수심 서식으로 포식자를 피한다.",
+        "feeding_ko": "저서 무척추동물, 소형 어류, 두족류, 심해 낙하물 등을 먹는다."
+      },
+      "facts": [
+        {
+          "ko": "심해저층에서 흔히 관찰되는 대표적인 저서 어류 중 하나다.",
+          "en": "A characteristic demersal fish widely encountered across abyssal depths.",
+          "source": "https://www.fishbase.se/summary/Coryphaenoides-armatus.html"
+        },
+        {
+          "ko": "꼬리 끝이 가늘게 뻗어 채찍처럼 길어지는 형태가 특징이다.",
+          "en": "Tapers into a long, whiplike tail typical of grenadiers.",
+          "source": "https://commons.wikimedia.org/wiki/File:Coryphaenoides_armatus.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Coryphaenoides_armatus.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "심해민태 옆모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "큰 머리와 가늘어지는 긴 꼬리 선으로 심해 어류 실루엣을 뚜렷하게 표현할 수 있다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/summary/Coryphaenoides-armatus.html",
+        "https://commons.wikimedia.org/wiki/File:Coryphaenoides_armatus.jpg"
+      ]
+    },
+    {
+      "id": "colossendeis_giant_sea_spider",
+      "name_ko": "심해바다거미",
+      "name_en": "Giant sea spider",
+      "sci": "Colossendeis",
+      "rank": "genus",
+      "taxon_group": "other",
+      "zone": "abyssopelagic",
+      "depth_m": {
+        "min": 4000,
+        "max": 6000,
+        "typical": 5250
+      },
+      "length_m": {
+        "avg": 0.3,
+        "max": 0.5
+      },
+      "size_label_ko": "다리 펼친 폭 약 30–50cm",
+      "size_label_en": "Leg span about 30–50 cm",
+      "silhouette": {
+        "body_plan": "가느다란 몸통 중심에서 여덟 개의 길고 마디진 다리가 뻗어 나온 바다거미류(Pycnogonida)",
+        "proportions": "1:0.35:1.0",
+        "key_parts_ko": [
+          "가늘고 긴 중심 몸통과 주둥이(proboscis)",
+          "길고 가느다란 여덟 개의 다리",
+          "마디마다 꺾이는 다리 관절"
+        ],
+        "side_view_ko": "옆에서 보면 가느다란 중심 축과 앞으로 뻗은 관 모양 주둥이 사이로 길고 가는 다리들이 여러 각도로 뻗어 나와 거미줄이나 철사 구조물 같은 독특한 실루엣을 만든다."
+      },
+      "color": {
+        "base_rgb": [
+          180,
+          105,
+          55
+        ],
+        "accent_rgb": [
+          225,
+          155,
+          95
+        ],
+        "pattern_ko": "주황빛·적갈색·황갈색을 띠는 가늘고 긴 외골격 다리가 돋보인다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "walk",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "긴 다리를 한 걸음씩 뻗으며 해저 퇴적물이나 저서 생물 위를 천천히 걸어 이동한다."
+      },
+      "behavior": {
+        "light_response_ko": "빛이 닿지 않는 깊은 해저 바닥에서 서식한다.",
+        "threat_response_ko": "긴 다리와 느린 움직임으로 바닥 환경에 섞여 든다.",
+        "feeding_ko": "말미잘, 히드라충, 다모류 등 고착성·저서 무척추동물을 빨아먹듯 섭식한다."
+      },
+      "facts": [
+        {
+          "ko": "육상 거미와는 다른 독립된 절지동물 계통인 바다거미강(Pycnogonida)에 속한다.",
+          "en": "Belongs to Pycnogonida, a distinct marine chelicerate group separate from land spiders.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "몸통이 가늘어 주요 기관 일부가 긴 다리 속까지 뻗어 있다.",
+          "en": "A slender body means parts of organ systems extend into the long legs.",
+          "source": "https://commons.wikimedia.org/wiki/File:Colossendeis.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Colossendeis.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "심해바다거미 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "가늘고 길게 뻗은 다리 선을 /, \\, | 기호로 조합하면 아스키 아트에서 매우 독특하다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://commons.wikimedia.org/wiki/File:Colossendeis.jpg"
+      ]
+    },
+    {
+      "id": "tomopteris_pelagic_polychaete",
+      "name_ko": "심해부유성다모류",
+      "name_en": "Pelagic polychaete worm",
+      "sci": "Tomopteris",
+      "rank": "genus",
+      "taxon_group": "annelid",
+      "zone": "abyssopelagic",
+      "depth_m": {
+        "min": 4000,
+        "max": 6000,
+        "typical": 5550
+      },
+      "length_m": {
+        "avg": 0.05,
+        "max": 0.12
+      },
+      "size_label_ko": "몸길이 약 5–12cm",
+      "size_label_en": "Body length about 5–12 cm",
+      "silhouette": {
+        "body_plan": "양옆으로 노처럼 펼쳐진 측지(parapodia)와 머리 촉수 돌기를 지닌 투명한 부유 다모류",
+        "proportions": "1:0.25:0.7",
+        "key_parts_ko": [
+          "머리 앞쪽 촉수(cirri) 돌기",
+          "몸통 양옆으로 뻗은 노 모양 측지",
+          "투명하거나 연한 빛깔의 마디진 몸통"
+        ],
+        "side_view_ko": "옆에서 보면 가늘고 긴 몸통 양옆으로 노처럼 납작한 측지 쌍이 줄지어 뻗어 있고 머리 앞쪽에는 더듬이 같은 촉수 돌기가 돋보인다. 투명한 몸체 안쪽 선이 물속에서 섬세하게 보인다."
+      },
+      "color": {
+        "base_rgb": [
+          215,
+          225,
+          235
+        ],
+        "accent_rgb": [
+          245,
+          215,
+          70
+        ],
+        "pattern_ko": "투명하거나 연회백색인 몸체에 노란빛·주황빛 발광 점이나 색소가 나타나기도 한다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "측지 및 체부 발광 부위"
+        ],
+        "color_rgb": [
+          245,
+          210,
+          65
+        ],
+        "pattern_ko": "자극 시 노란빛 또는 푸른빛 발광",
+        "purpose_ko": "포식자 교란 및 회피"
+      },
+      "motion": {
+        "style": "undulate",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "측지들을 노 젓듯 부드럽게 움직이며 몸통을 물결치듯 굴려 중층·심해 수층을 떠다니듯 유영한다."
+      },
+      "behavior": {
+        "light_response_ko": "어두운 심해 수층에서 부유 생활을 한다.",
+        "threat_response_ko": "발광 신호를 내거나 유영 속도를 높여 포식자를 피한다.",
+        "feeding_ko": "다른 부유성 무척추동물이나 유기물 입자를 포식·섭취한다."
+      },
+      "facts": [
+        {
+          "ko": "바다에서 떠다니며 헤엄치는 부유성 다모류(갯지렁이류)의 한 속이다.",
+          "en": "A genus of pelagic polychaete worms that swim openly in ocean waters.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "노 모양 측지가 줄지어 달린 실루엣이 일반 물고기와 크게 다르다.",
+          "en": "Paddle-like parapodia along the body give it a distinct silhouette.",
+          "source": "https://commons.wikimedia.org/wiki/File:Tomopteris.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Tomopteris.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "심해부유성다모류 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 3,
+        "reason_ko": "길게 뻗은 몸통과 양옆 측지 선으로 가느다란 유영 벌레 느낌을 줄 수 있다."
+      },
+      "fame": 2,
+      "confidence": "medium",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://commons.wikimedia.org/wiki/File:Tomopteris.jpg"
+      ]
+    },
+    {
+      "id": "caulophryne_fanfin_anglerfish",
+      "name_ko": "부채지느러미아귀",
+      "name_en": "Fanfin seadevil",
+      "sci": "Caulophryne",
+      "rank": "genus",
+      "taxon_group": "fish",
+      "zone": "abyssopelagic",
+      "depth_m": {
+        "min": 4000,
+        "max": 6000,
+        "typical": 5900
+      },
+      "length_m": {
+        "avg": 0.12,
+        "max": 0.2
+      },
+      "size_label_ko": "몸길이 약 12–20cm",
+      "size_label_en": "Body length about 12–20 cm",
+      "silhouette": {
+        "body_plan": "부채살처럼 길고 넓게 펼쳐진 등지느러미와 뒷지느러미, 유인돌기(illicium)를 지닌 심해아귀류",
+        "proportions": "1:1.2:0.3",
+        "key_parts_ko": [
+          "부채살처럼 길게 뻗은 등·뒷지느러미 줄기",
+          "머리 앞쪽에서 뻗은 유인돌기(illicium)",
+          "둥글고 어두운 몸통"
+        ],
+        "side_view_ko": "옆에서 보면 둥근 몸통 위아래로 길고 가느다란 지느러미 줄기들이 부채살처럼 넓게 뻗어 있고, 머리 앞쪽에는 감각 털이 달린 유인돌기가 돌출되어 있다. 전체 실루엣이 방사형으로 넓게 퍼진다."
+      },
+      "color": {
+        "base_rgb": [
+          25,
+          25,
+          30
+        ],
+        "accent_rgb": [
+          120,
+          215,
+          255
+        ],
+        "pattern_ko": "짙은 흑갈색·검정색 몸통과 길게 뻗은 지느러미 줄기들이 어둠 속에서 실루엣을 만든다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": true,
+        "parts_ko": [
+          "유인돌기 끝 발광 기관(일부 종)"
+        ],
+        "color_rgb": [
+          120,
+          215,
+          255
+        ],
+        "pattern_ko": "은은한 발광 또는 감각 반응",
+        "purpose_ko": "먹이 접근 유도 및 진동 감지"
+      },
+      "motion": {
+        "style": "fin_scull",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "길게 늘어진 등·뒷지느러미 줄기를 살랑이듯 움직이며 깊은 물속에서 느리게 떠다니듯 유영한다. 긴 지느러미 가시로 물속 진동을 감지한다."
+      },
+      "behavior": {
+        "light_response_ko": "빛이 없는 깊은 수층에서 생활하며 감각 가시를 활용한다.",
+        "threat_response_ko": "어두운 체색과 긴 지느러미 감각으로 접근을 감지한다.",
+        "feeding_ko": "소형 어류와 갑각류 등 심해 먹이를 포식한다."
+      },
+      "facts": [
+        {
+          "ko": "부채살처럼 길게 뻗은 등지느러미와 뒷지느러미 줄기가 특징적인 심해아귀류다.",
+          "en": "Distinguished by long, fan-like dorsal and anal fin rays.",
+          "source": "https://www.fishbase.se/"
+        },
+        {
+          "ko": "지느러미 줄기들이 길게 뻗어 물결 진동을 감지하는 감각 역할을 한다.",
+          "en": "Elongated fin rays help sense water movements in the dark.",
+          "source": "https://commons.wikimedia.org/wiki/File:Caulophryne.jpg"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Caulophryne.jpg",
+          "view": "side",
+          "license": "CC / Public Domain",
+          "note": "부채지느러미아귀 모습"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "부채처럼 사방으로 뻗는 긴 지느러미 선이 아스키 아트에서 매우 독특하다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.fishbase.se/",
+        "https://commons.wikimedia.org/wiki/File:Caulophryne.jpg"
+      ]
+    },
+    {
+      "id": "hirondellea_gigas_hadal_amphipod",
+      "name_ko": "초심해옆새우",
+      "name_en": "Hadal amphipod",
+      "sci": "Hirondellea gigas",
+      "rank": "species",
+      "taxon_group": "crustacean",
+      "zone": "hadal",
+      "depth_m": {
+        "min": 6000,
+        "max": 10935,
+        "typical": 6800
+      },
+      "length_m": {
+        "avg": 0.03,
+        "max": 0.05
+      },
+      "size_label_ko": "몸길이 약 3–5cm",
+      "size_label_en": "Body length about 3–5 cm",
+      "silhouette": {
+        "body_plan": "옆으로 납작하게 굽은 새우형 몸통과 더듬이·다리들을 지닌 초심해 단각류",
+        "proportions": "1:0.35:0.2",
+        "key_parts_ko": [
+          "옆으로 납작하고 굽은 등 마디",
+          "앞쪽 더듬이와 구기 부속물",
+          "여러 쌍의 보행·유영 다리"
+        ],
+        "side_view_ko": "옆에서 보면 옆으로 납작한 새우 모양 몸체가 완만하게 굽어 있고, 앞쪽에는 더듬이가 뻗어 있으며 아래쪽에는 다리들이 줄지어 달린다. 해구 바닥이나 미끼 주변에 모여드는 모습이 관찰된다."
+      },
+      "color": {
+        "base_rgb": [
+          225,
+          220,
+          210
+        ],
+        "accent_rgb": [
+          245,
+          240,
+          230
+        ],
+        "pattern_ko": "반투명하거나 연한 유백색·황백색을 띠는 단단한 외골격을 가진다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "crawl",
+        "speed": "medium",
+        "schooling": true,
+        "group_size": "수십",
+        "vertical_migration": false,
+        "description_ko": "해구 바닥에서 다리로 기어 다니거나 몸을 구부렸다 펴며 짧은 도약·유영을 한다. 먹이 낙하물이 생기면 여러 개체가 함께 모인다."
+      },
+      "behavior": {
+        "light_response_ko": "약 6,000m 이상의 초고압·저온 해구 환경에서 서식한다.",
+        "threat_response_ko": "단단한 외골격과 웅크린 자세로 고압 환경과 포식자에 대응한다.",
+        "feeding_ko": "심해로 가라앉는 유기물 잔해와 사체, 부유 입자 등을 섭식한다."
+      },
+      "facts": [
+        {
+          "ko": "마리아나 해구 등 깊은 해구에서 발견되는 대표적인 초심해 옆새우류다.",
+          "en": "A prominent hadal amphipod recorded in deep ocean trenches including the Mariana Trench.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "초고압 환경에서도 세포막과 외골격을 유지하며 살아간다.",
+          "en": "Adapted to survive extreme hydrostatic pressure in hadal trenches.",
+          "source": "https://www.noaa.gov/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://www.noaa.gov/",
+          "view": "side",
+          "license": "NOAA",
+          "note": "NOAA 심해 단각류 및 해구 연구"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 3,
+        "reason_ko": "작은 새우형 곡선과 다리 기호로 해구 바닥의 군집 개체 느낌을 낼 수 있다."
+      },
+      "fame": 2,
+      "confidence": "high",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "id": "benthodytes_hadal_sea_cucumber",
+      "name_ko": "초심해부유해삼",
+      "name_en": "Hadal swimming sea cucumber",
+      "sci": "Benthodytes",
+      "rank": "genus",
+      "taxon_group": "echinoderm",
+      "zone": "hadal",
+      "depth_m": {
+        "min": 6000,
+        "max": 10935,
+        "typical": 7600
+      },
+      "length_m": {
+        "avg": 0.15,
+        "max": 0.3
+      },
+      "size_label_ko": "몸길이 약 15–30cm",
+      "size_label_en": "Body length about 15–30 cm",
+      "silhouette": {
+        "body_plan": "납작하고 길쭉한 몸통과 가장자리 주름·돌기를 지닌 초심해 해삼류",
+        "proportions": "1:0.3:0.35",
+        "key_parts_ko": [
+          "길쭉하고 약간 납작한 몸통",
+          "몸통 가장자리 돌기 및 주름",
+          "배쪽 관족 흔적"
+        ],
+        "side_view_ko": "옆에서 보면 해구 바닥이나 저층 위에서 길고 완만한 타원형 몸통이 가로로 놓인 듯한 실루엣을 보인다. 몸통 가장자리를 따라 작은 돌기나 주름이 이어진다."
+      },
+      "color": {
+        "base_rgb": [
+          130,
+          50,
+          95
+        ],
+        "accent_rgb": [
+          185,
+          105,
+          145
+        ],
+        "pattern_ko": "자갈색·적자색·갈색 계열의 부드러운 체표를 보인다.",
+        "translucent": false
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "crawl",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "해구 바닥 퇴적물 위를 천천히 기어 이동하거나 일부 종은 물속에서 몸을 흔들어 자세를 바꾼다."
+      },
+      "behavior": {
+        "light_response_ko": "초고압·저온의 해구 저층 환경에서 살아간다.",
+        "threat_response_ko": "느린 대사와 저서 환경 적응으로 생존한다.",
+        "feeding_ko": "해구 바닥 퇴적물에 포함된 유기물과 미세 입자를 섭취한다."
+      },
+      "facts": [
+        {
+          "ko": "심해저층부터 초심해층 해구 수심까지 분포하는 해삼 속이다.",
+          "en": "A sea cucumber genus with species occurring from abyssal plains into hadal trenches.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "퇴적물 속 영양분을 걸러 먹으며 해구 바닥 생태계를 지탱한다.",
+          "en": "Helps process organic detritus across deep trench seafloors.",
+          "source": "https://www.mbari.org/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://www.mbari.org/",
+          "view": "side",
+          "license": "MBARI",
+          "note": "MBARI 심해 해삼 관측"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 3,
+        "reason_ko": "길쭉한 타원형 몸통과 가장자리 기호로 차분한 바닥 생물 실루엣을 만든다."
+      },
+      "fame": 2,
+      "confidence": "medium",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://www.mbari.org/"
+      ]
+    },
+    {
+      "id": "alicella_gigantea_supergiant_amphipod",
+      "name_ko": "초심해단각류",
+      "name_en": "Supergiant amphipod",
+      "sci": "Alicella gigantea",
+      "rank": "species",
+      "taxon_group": "crustacean",
+      "zone": "hadal",
+      "depth_m": {
+        "min": 6000,
+        "max": 10935,
+        "typical": 8500
+      },
+      "length_m": {
+        "avg": 0.2,
+        "max": 0.34
+      },
+      "size_label_ko": "몸길이 약 20–34cm",
+      "size_label_en": "Body length about 20–34 cm",
+      "silhouette": {
+        "body_plan": "일반 단각류보다 훨씬 큰 거대 새우형 몸체와 긴 더듬이·다리를 지닌 초심해 갑각류",
+        "proportions": "1:0.35:0.25",
+        "key_parts_ko": [
+          "크고 굽은 단각류 몸통",
+          "앞쪽으로 뻗은 긴 더듬이",
+          "단단한 마디와 다리들"
+        ],
+        "side_view_ko": "옆에서 보면 단각류 특유의 굽은 몸통이 큼직하게 자리하고 앞쪽에는 더듬이가 길게 뻗어 있으며 아래쪽에는 다리들이 배열되어 있다. 다른 옆새우류보다 훨씬 큰 체구가 돋보인다."
+      },
+      "color": {
+        "base_rgb": [
+          235,
+          225,
+          205
+        ],
+        "accent_rgb": [
+          250,
+          245,
+          235
+        ],
+        "pattern_ko": "흰빛·연황색·반투명한 외골격 색조를 띤다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "crawl",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "해구 바닥 위를 천천히 기어 다니며 먹이를 탐색하고, 낙하물이 있을 때 찾아오는 모습이 관측된다."
+      },
+      "behavior": {
+        "light_response_ko": "약 6,000m 이상의 깊은 해구 수층과 바닥에서 서식한다.",
+        "threat_response_ko": "두꺼운 외골격과 깊은 수심 서식으로 포식자를 피한다.",
+        "feeding_ko": "해구로 가라앉는 사체와 유기물 잔해를 섭식한다."
+      },
+      "facts": [
+        {
+          "ko": "단각류 가운데 손꼽히는 초대형 종으로 최대 30cm가 넘는 개체도 기록된다.",
+          "en": "Among the largest known amphipods, with specimens exceeding 30 cm.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "광범위한 해구 수심대에서 유전적·생태적 연구 대상이 된다.",
+          "en": "Studied across deep trenches for adaptations to extreme pressure and food scarcity.",
+          "source": "https://www.noaa.gov/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://www.noaa.gov/",
+          "view": "side",
+          "license": "NOAA",
+          "note": "NOAA 심해 거대 단각류 연구"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 4,
+        "reason_ko": "굽은 새우형 몸체와 긴 더듬이·다리 선으로 일반 크릴과 다른 대형 단각류를 표현할 수 있다."
+      },
+      "fame": 3,
+      "confidence": "high",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "id": "macellicephala_hadal_polychaete",
+      "name_ko": "해구성 다모류",
+      "name_en": "Hadal scale worm / polychaete",
+      "sci": "Macellicephala",
+      "rank": "genus",
+      "taxon_group": "annelid",
+      "zone": "hadal",
+      "depth_m": {
+        "min": 6000,
+        "max": 10935,
+        "typical": 9800
+      },
+      "length_m": {
+        "avg": 0.04,
+        "max": 0.08
+      },
+      "size_label_ko": "몸길이 약 4–8cm",
+      "size_label_en": "Body length about 4–8 cm",
+      "silhouette": {
+        "body_plan": "등쪽에 인편(elytra) 판이 겹쳐 있고 양옆에 강모 다발(chaetae)이 돋보이는 심해 다모류",
+        "proportions": "1:0.25:0.45",
+        "key_parts_ko": [
+          "등면을 덮는 비늘 모양 인편 판",
+          "옆구리마다 뻗은 강모 다발",
+          "마디진 몸통과 촉수 부속물"
+        ],
+        "side_view_ko": "옆에서 보면 납작하고 길쭉한 몸통 위에 인편 판들이 기와처럼 겹쳐 있고 옆쪽으로는 강모 다발들이 돋보인다. 초심해 바닥 근처에서 발견되는 독특한 다모류 형태다."
+      },
+      "color": {
+        "base_rgb": [
+          205,
+          175,
+          165
+        ],
+        "accent_rgb": [
+          235,
+          210,
+          200
+        ],
+        "pattern_ko": "연한 분홍빛·황갈색·회백색을 띠는 인편과 몸체가 보인다.",
+        "translucent": true
+      },
+      "bioluminescence": {
+        "has": false,
+        "parts_ko": [],
+        "color_rgb": [
+          0,
+          0,
+          0
+        ],
+        "pattern_ko": null,
+        "purpose_ko": null
+      },
+      "motion": {
+        "style": "crawl",
+        "speed": "slow",
+        "schooling": false,
+        "group_size": "1",
+        "vertical_migration": false,
+        "description_ko": "해구 바닥 퇴적물이나 틈새를 따라 천천히 기어 이동하며 주변의 작은 먹이나 유기물을 탐색한다."
+      },
+      "behavior": {
+        "light_response_ko": "초고압·저온의 해구 심부에서 서식한다.",
+        "threat_response_ko": "등쪽 인편 판과 작은 크기로 바닥 틈새에 숨거나 버틴다.",
+        "feeding_ko": "소형 저서 무척추동물이나 유기물 입자를 섭식한다."
+      },
+      "facts": [
+        {
+          "ko": "마리아나 해구 등 초심해 환경에서도 기록되는 다모류 속이다.",
+          "en": "A scale-worm polychaete genus with species recorded in hadal trenches.",
+          "source": "https://www.marinespecies.org/"
+        },
+        {
+          "ko": "등쪽 인편 판과 측부 강모가 독특한 마디 형태를 만든다.",
+          "en": "Dorsal elytra and lateral bristles give it a distinct segmented profile.",
+          "source": "https://www.noaa.gov/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://www.noaa.gov/",
+          "view": "side",
+          "license": "NOAA",
+          "note": "NOAA 해구 저서 생물 연구"
+        }
+      ],
+      "ascii_suitability": {
+        "score": 3,
+        "reason_ko": "마디와 인편·강모 기호를 조합하면 깊은 해구 바닥의 작은 다모류 느낌을 줄 수 있다."
+      },
+      "fame": 2,
+      "confidence": "medium",
+      "sources": [
+        "https://www.marinespecies.org/",
+        "https://www.noaa.gov/"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "diel_vertical_migration",
+      "name_ko": "일주 수직 이동(DVM)",
+      "name_en": "Diel vertical migration",
+      "depth_m": {
+        "min": 0,
+        "max": 1000
+      },
+      "description_ko": "해가 지면 중층의 수많은 어류, 갑각류, 두족류가 먹이를 찾아 표층 가까이 올라오고, 날이 밝으면 포식자를 피해 다시 어두운 깊이로 내려가는 대규모 이동이다. 지구상에서 가장 큰 규모의 동물 이동 현상 중 하나로 꼽힌다.",
+      "visual_ko": "수직으로 길게 이어진 수층을 따라 수많은 점과 실루엣들이 해질녘에는 위로 상승하고 새벽에는 아래로 하강하는 역동적인 흐름이 보인다.",
+      "creatures_involved": [
+        "euphausia_superba_krill",
+        "thunnus_albacares_yellowfin",
+        "watasenia_scintillans_firefly_squid"
+      ],
+      "facts": [
+        {
+          "ko": "매일 반복되는 대규모 이동으로 탄소 순환에도 중요한 역할을 한다.",
+          "en": "A daily mass movement that plays a major role in ocean carbon transport.",
+          "source": "https://www.noaa.gov/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Diel_vertical_migration.svg",
+          "note": "일주 수직 이동 개념도"
+        }
+      ],
+      "sources": [
+        "https://www.noaa.gov/",
+        "https://commons.wikimedia.org/wiki/File:Diel_vertical_migration.svg"
+      ]
+    },
+    {
+      "id": "marine_snow_shower",
+      "name_ko": "해양 눈(Marine Snow) 강하",
+      "name_en": "Marine snow descent",
+      "depth_m": {
+        "min": 50,
+        "max": 6000
+      },
+      "description_ko": "표층에서 죽은 플랑크톤, 배설물, 점액 덩어리가 서로 엉겨 붙어 눈송이처럼 심해를 향해 천천히 가라앉는 현상이다. 빛이 닿지 않는 깊은 바다의 여과 섭식자와 저서 생물에게 핵심 영양분을 공급한다.",
+      "visual_ko": "어두운 물기둥 속에서 흰색·회색의 작은 유기물 입자들이 불규칙한 크기로 떠다니며 아래로 천천히 떨어지는 모습이 나타난다.",
+      "creatures_involved": [
+        "vampyroteuthis_infernalis",
+        "enypniastes_eximia_pink_see_through_fantasia"
+      ],
+      "facts": [
+        {
+          "ko": "심해 생태계에 표층의 유기탄소를 전달하는 주요 통로다.",
+          "en": "Acts as a primary conduit delivering surface organic carbon to deep-sea ecosystems.",
+          "source": "https://www.mbari.org/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://www.mbari.org/",
+          "note": "MBARI 심해 입자 및 생태 연구"
+        }
+      ],
+      "sources": [
+        "https://www.mbari.org/",
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "id": "hydrothermal_vent_plume",
+      "name_ko": "열수분출공 검은 연기 기둥",
+      "name_en": "Hydrothermal vent black smoker plume",
+      "depth_m": {
+        "min": 1500,
+        "max": 4000
+      },
+      "description_ko": "해저 지각 틈으로 스며든 바닷물이 마그마 열로 뜨거워진 뒤 금속 황화물과 광물을 품고 분출하며 검은 연기처럼 피어오르는 장면이다. 햇빛 대신 화학 합성에 기반한 독특한 심해 생물 군집이 주변에 모여든다.",
+      "visual_ko": "해저 굴뚝 모양 구조물에서 짙고 어두운 광물 기둥이 위쪽으로 소용돌이치며 솟구치고 주변에 군집 생물들이 자리한다.",
+      "creatures_involved": [],
+      "facts": [
+        {
+          "ko": "광합성이 아닌 화학합성 미생물이 생태계의 출발점이 된다.",
+          "en": "Chemosynthetic microbes support dense communities without sunlight.",
+          "source": "https://www.noaa.gov/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Black_smoker.jpg",
+          "note": "열수분출공 검은 연기 기둥"
+        }
+      ],
+      "sources": [
+        "https://www.noaa.gov/",
+        "https://commons.wikimedia.org/wiki/File:Black_smoker.jpg"
+      ]
+    },
+    {
+      "id": "bioluminescent_flash_storm",
+      "name_ko": "심해 생물발광 섬광 현상",
+      "name_en": "Deep-sea bioluminescent light display",
+      "depth_m": {
+        "min": 200,
+        "max": 4000
+      },
+      "description_ko": "햇빛이 거의 없거나 완전히 사라진 중·점심해층에서 다양한 생물이 푸른빛과 청록빛을 내며 점멸하거나 흐르는 장면이다. 먹이 유인, 포식자 위협, 위장 등 서로 다른 신호가 어둠 속에서 겹친다.",
+      "visual_ko": "칠흑 같은 배경 속에 푸른빛·청록빛 점과 곡선 궤적이 깜빡이며 나타나 심해의 빛 신호를 드러낸다.",
+      "creatures_involved": [
+        "atolla_wyvillei_crown_jellyfish",
+        "chauliodus_sloani_viperfish",
+        "argyropelecus_hatchetfish"
+      ],
+      "facts": [
+        {
+          "ko": "심해 생물발광은 주로 푸른색과 청록색 파장에 집중되어 물속에서 멀리 퍼진다.",
+          "en": "Deep-sea bioluminescence commonly peaks in blue-green wavelengths that travel far in water.",
+          "source": "https://www.noaa.gov/"
+        }
+      ],
+      "reference_images": [
+        {
+          "url": "https://www.mbari.org/",
+          "note": "MBARI 심해 생물발광 관측"
+        }
+      ],
+      "sources": [
+        "https://www.noaa.gov/",
+        "https://www.mbari.org/"
+      ]
+    }
+  ],
+  "environment": [
+    {
+      "depth_m": 0,
+      "pressure_atm": 1.0,
+      "temp_c": 20.0,
+      "light_percent": 100.0,
+      "note_ko": "대기압 1기압의 수면으로 햇빛이 온전히 도달하는 광합성 시작점이다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 50,
+      "pressure_atm": 6.0,
+      "temp_c": 18.5,
+      "light_percent": 5.0,
+      "note_ko": "햇빛의 상당 부분이 흡수되어 붉은빛 계열부터 빠르게 줄어든다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 100,
+      "pressure_atm": 11.0,
+      "temp_c": 16.0,
+      "light_percent": 1.0,
+      "note_ko": "유광층 하부에 가까워지며 수면 대비 햇빛이 약 1% 수준까지 떨어진다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 200,
+      "pressure_atm": 21.0,
+      "temp_c": 13.0,
+      "light_percent": 0.01,
+      "note_ko": "표층(epipelagic)과 중층(mesopelagic)의 경계로 광합성이 거의 불가능해진다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 500,
+      "pressure_atm": 51.0,
+      "temp_c": 8.0,
+      "light_percent": 1e-06,
+      "note_ko": "희미한 푸른빛만 남고 생물발광과 수직 이동 생물이 두드러지는 중층이다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 1000,
+      "pressure_atm": 101.0,
+      "temp_c": 4.5,
+      "light_percent": 1e-12,
+      "note_ko": "중층과 점심해층(bathypelagic)의 경계로 자연광이 사실상 사라진다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 2000,
+      "pressure_atm": 201.0,
+      "temp_c": 3.0,
+      "light_percent": 0.0,
+      "note_ko": "햇빛이 전혀 없는 완전한 어둠 속에서 저온·고압 환경이 이어진다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 3000,
+      "pressure_atm": 301.0,
+      "temp_c": 2.2,
+      "light_percent": 0.0,
+      "note_ko": "약 300기압의 높은 수압과 차가운 수온이 유지되는 점심해층 깊숙한 곳이다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 4000,
+      "pressure_atm": 401.0,
+      "temp_c": 1.8,
+      "light_percent": 0.0,
+      "note_ko": "심해저층(abyssopelagic)이 시작되며 약 400기압의 극한 압력이 작용한다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 6000,
+      "pressure_atm": 601.0,
+      "temp_c": 1.5,
+      "light_percent": 0.0,
+      "note_ko": "초심해층(hadal) 경계로 수압이 약 600기압에 이르며 해구 지형이 본격화된다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 8000,
+      "pressure_atm": 801.0,
+      "temp_c": 1.6,
+      "light_percent": 0.0,
+      "note_ko": "약 800기압의 초고압 해구 환경으로 특수 적응한 생물만 생존한다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    },
+    {
+      "depth_m": 10935,
+      "pressure_atm": 1095.0,
+      "temp_c": 2.0,
+      "light_percent": 0.0,
+      "note_ko": "마리아나 해구 최심부 부근으로 약 1,100기압에 달하는 극한 수심이다.",
+      "sources": [
+        "https://www.noaa.gov/"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII Deep Sea</title>
+<style>
+/* VOICE: 조용히 가라앉는 다큐멘터리
+   IDEA: 글자 밀도 = 빛. 내려갈수록 글자가 사라지고 스스로 빛나는 것만 남는다
+   PICTURE: 화면 고정 캔버스 한 장, 스크롤 위치 = 수심
+   COLOUR and TYPE: 하늘색→남색→검정, 생물마다 고유색, 발광은 청록/흰빛. 모노스페이스(JetBrains Mono + Nanum Gothic Coding)로 통일, 터미널 느낌
+   LAYOUT: 풀스크린, 우상단 수심계, 생물 옆 라벨 */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:#000}
+body{margin:0;background:#000;color:#cfd8e0;font:13px/1.65 "JetBrains Mono","Nanum Gothic Coding",ui-monospace,Menlo,Consolas,"Malgun Gothic",monospace;letter-spacing:.01em}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#spacer{width:1px}
+.mono{font-family:"JetBrains Mono","Nanum Gothic Coding",ui-monospace,Menlo,Consolas,"Malgun Gothic",monospace}
+@keyframes blink{50%{opacity:0}}
+:root{--h:"------------------------------------------------------------------------------------------------------------------------";--v:"|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|";--fr:#e6ebef}
+/* 순수 ASCII 상자: +- 제목 ----+ / | 내용 | / +-----+. 변은 글자 반복을 잘라서 만들어 크기가 바뀌어도 이어짐 */
+.tui{display:flex;flex-direction:column;color:var(--fr);font-size:13px}
+.tb,.tr{display:flex;white-space:pre;line-height:1.32;overflow:hidden;color:var(--fr)}
+.tf{flex:1 1 0;width:0;overflow:hidden;min-width:0}.tf::before{content:var(--h)}
+.tl{flex:none;color:#fff;font-weight:600}
+.tc{position:relative;padding:3px 2ch}
+.tc::before,.tc::after{content:var(--v);position:absolute;top:0;bottom:0;width:1ch;overflow:hidden;white-space:pre;font-size:13px;line-height:1.15;color:var(--fr);text-align:center}
+.tc::before{left:0}.tc::after{right:0}
+.tr{margin:2px -2ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#hud{position:fixed;top:18px;right:22px;text-align:right;pointer-events:none;z-index:3;text-shadow:0 0 6px #000,0 0 3px #000,0 0 12px #000}
+#depth{font-size:clamp(26px,4vw,40px);font-weight:600;color:#fff;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#zone{font-size:12px;color:#9fb3c4;margin-top:6px;letter-spacing:.03em}
+#press{font-size:11px;color:#7d93a5;margin-top:2px;white-space:nowrap}
+#letters{font-size:11px;color:#5f6f7c;margin-top:2px;white-space:nowrap}
+#snd,#up{background:none;border:0;border-radius:0;color:#9fb3c4;font:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer;min-height:44px;padding:0 6px;transition:color .15s}
+#snd::before,#up::before{content:"[ ";color:#4f6a7c}
+#snd::after,#up::after{content:" ]";color:#4f6a7c}
+#snd:hover,#up:hover{color:#7fd8ff}
+#snd:hover::before,#snd:hover::after,#up:hover::before,#up:hover::after{color:#7fd8ff}
+#snd:focus-visible,#up:focus-visible{outline:1px dashed #7fd8ff;outline-offset:2px}
+#snd{position:fixed;top:16px;left:14px;z-index:4}
+#up{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:4;opacity:0;pointer-events:none;transition:opacity .6s,color .15s}
+#up.on{opacity:1;pointer-events:auto}
+#hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-size:12px;letter-spacing:.06em;color:#9fb3c4;pointer-events:none;z-index:3;transition:opacity .4s;white-space:nowrap}
+#hint::before{content:"$ ";color:#4f8aa3}
+#hint::after{content:"▌";margin-left:6px;color:#7fd8ff;animation:blink 1.1s steps(1) infinite}
+</style>
+<div id="hud">
+  <div id="depth" class="mono">0 m</div>
+  <div id="zone"></div>
+  <div id="press"></div>
+  <div id="letters" class="mono"></div>
+</div>
+<div id="hint">스크롤해서 내려가기 ↓</div>
+<button id="snd" type="button" aria-pressed="false">소리 켜기</button>
+<button id="up" type="button">수면으로 올라가기 ↑</button>
+
+<style>
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.lab{position:absolute;left:0;top:0;width:288px;box-sizing:border-box;opacity:0;transition:opacity .18s;background:rgba(1,6,10,.92);box-shadow:0 10px 36px rgba(0,0,0,.7)}
+.lab .sci{display:block;font-size:12px;color:#8fa3b3;font-style:italic}
+.lab .d{font-size:12px;line-height:1.5;color:#7fd8ff}
+.lab .d::before{content:"> ";color:#4f8aa3}
+.lab p{margin:6px 0 2px;font-size:12.5px;line-height:1.75;color:#aab8c4;word-break:keep-all;overflow-wrap:anywhere}
+.lab.zone{width:auto;text-align:right;padding:0;background:none;box-shadow:none;transition:opacity .5s;text-shadow:0 0 6px #000,0 0 12px #000}
+.lab.zone b{display:block;font-size:12px;color:#8aa0b2;font-weight:400;letter-spacing:.03em}
+.lab.zone .d{margin:0;padding:0;border:0;font-size:11px;color:#5d7384}
+.lab.zone .d::before{content:none}
+.lab.zone b::before{content:"── ";color:#4f6a7c}
+</style>
+<div id="labels"></div>
+<div id="spacer"></div>
+
+<script src="../shared/core.js"></script>
+<script src="../shared/engine.js"></script>
+<script src="../shared/mesh.js"></script>
+<script src="../shared/squid_rig.js"></script>
+<script src="../shared/eagle_ray_rig.js"></script>
+<script src="../shared/loggerhead_rig.js"></script>
+<script src="../shared/anglerfish_rig.js"></script>
+<script src="../shared/greenland_shark_rig.js"></script>
+<script src="../shared/goblin_shark_rig.js"></script>
+<script src="../shared/species.js"></script>
+<script src="../shared/ocean.js"></script>
+<script>
+{
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const depthEl = document.getElementById('depth');
+const zoneEl = document.getElementById('zone');
+const lettersEl = document.getElementById('letters');
+const pressEl = document.getElementById('press');
+const hintEl = document.getElementById('hint');
+const labelsEl = document.getElementById('labels');
+const spacer = document.getElementById('spacer');
+
+const PPM = 1.4;              // 1m = 1.4px
+const TOP = 90;               // 시작 시 화면 중심 = 수면 위 90m
+const FLOOR = 10935;          // 챌린저 해연
+
+const { RAMP, clamp, smooth, hash, gauss, fmt, esc, vnoise, fbm, c255, rgbI, tint, shade, glowColor, light } = ASCII;
+const SP = ASCII.SPECIES, SH = ASCII.SHAPES;
+
+// 수심 ↔ 스크롤 px 매핑. 1m당 px(밀도)를 수심별로 다르게: 생물이 몰린 초입은 늘려 천천히, 성긴 심해 끝은 줄여 빠르게.
+// PXD(d) = 수면에서 수심 d까지의 px, DEPTH(p) = 그 역함수. 수면 위(d<0)는 기존대로 1m = PPM px.
+const densityAt = d => (1 + 7.2 * smooth(-1, 40, d) * (1 - smooth(200, 450, d)) + 2.6 * smooth(-1, 100, d) * (1 - smooth(900, 2200, d)) - 0.4 * smooth(5500, 7500, d)) * (1 + smooth(150, 450, d));   // 표층(0~200m)은 약 10배, 중층 이하는 그 위에 다시 2배로 늘려 느리게
+const PXTAB = (() => { const n = FLOOR + 300, a = new Float64Array(n + 1); for (let i = 1; i <= n; i++) a[i] = a[i - 1] + PPM * densityAt(i - 0.5); return a; })();
+const PXD = d => { if (d <= 0) return d * PPM; const i = Math.min(Math.floor(d), PXTAB.length - 2); return PXTAB[i] + (PXTAB[i + 1] - PXTAB[i]) * (d - i); };
+const DEPTH = p => {
+  if (p <= 0) return p / PPM;
+  let lo = 0, hi = PXTAB.length - 1;
+  while (hi - lo > 1){ const m = (lo + hi) >> 1; if (PXTAB[m] <= p) lo = m; else hi = m; }
+  return lo + (p - PXTAB[lo]) / (PXTAB[lo + 1] - PXTAB[lo]);
+};
+const camAt = sy => DEPTH(sy - TOP * PPM);            // 스크롤 위치 → 화면 중심 수심
+window.depthToScroll = d => PXD(d) + TOP * PPM;       // 수심 → 스크롤 위치 (테스트·바로가기용)
+
+// ---------- 3D 엔진: 표면 점 샘플링 → 회전 → 원근 투영 → 깊이 버퍼 ----------
+let B = 0, L = 0, ALT = 0;
+let TX = -1, TY = -1, TP = 1, CAM = 0, HH = 800;
+const nearCursor = (sx, sy, r) => TX < 0 ? 0 : gauss(Math.hypot(sx - TX, sy - TY), r);
+const FOC = 2600;
+// 버퍼 (프레임마다 크기 맞춤)
+let ZB, S1, S2, CID, MAT, GV, GID, bufN = 0, gcols = 0, grows = 0, gcw = 6, gch = 10;
+function ensureBuf(n){ if (n !== bufN){ bufN = n; ZB = new Float32Array(n); S1 = new Float32Array(n); S2 = new Float32Array(n); CID = new Int16Array(n); MAT = new Uint8Array(n); GV = new Float32Array(n); GID = new Int16Array(n); } }
+function clearBuf(){ ZB.fill(-1e9); CID.fill(-1); GV.fill(0); GID.fill(-1); }
+// 레이어: 기본 격자 + 작은 생물용 촘촘한 격자
+const LMAIN = { n: 0 }, LFINE = { n: 0 };
+function ensureL(L, n){ if (L.n !== n){ L.n = n; L.ZB = new Float32Array(n); L.S1 = new Float32Array(n); L.S2 = new Float32Array(n); L.CID = new Int16Array(n); L.MAT = new Uint8Array(n); L.GV = new Float32Array(n); L.GID = new Int16Array(n); } }
+function clearL(L){ L.ZB.fill(-1e9); L.CID.fill(-1); L.GV.fill(0); L.GID.fill(-1); }
+function useL(L, c, r, w, h){ ZB = L.ZB; S1 = L.S1; S2 = L.S2; CID = L.CID; MAT = L.MAT; GV = L.GV; GID = L.GID; gcols = c; grows = r; gcw = w; gch = h; }
+let MASK = new Uint8Array(0);
+// 생물 칸의 밝기·색·글자
+function creatureCell(L, q, i, j, torch){
+  const cid = L.CID[q], gid = L.GID[q], gv = L.GV[q];
+  let bodyV = 0, cr = null;
+  if (cid >= 0){ cr = CREATURES[cid]; bodyV = Math.max(cr._base * L.S1[q], torch * cr._dark * L.S2[q] * 1.25) * (cr.gain && torch < 0.3 ? cr.gain : 1); if (cr._hl) bodyV = bodyV * 1.35 + 0.1; }
+  if (gid >= 0 && gv > 0.08 && gv >= bodyV){
+    const g = CREATURES[gid], gv2 = g._hl ? gv * 1.3 + 0.1 : gv;
+    return [gv2, glowColor(g.glowCol, gv2), gv2 > 0.95 && g.glowName ? g.chars[(i + j * 5) % g.chars.length] : null];
+  }
+  if (bodyV > 0.08){
+    const m = L.MAT[q];
+    let chr = null;
+    if (m === 2 && cr.name === '고래 낙하') chr = 'Osedax'[(i + j) % 6];
+    else if (m === 0 && bodyV > 0.85) chr = cr.chars[(i + j * 5) % cr.chars.length];
+    return [bodyV, shade(m === 2 && cr.altCol ? cr.altCol : cr.col, bodyV), chr];
+  }
+  return null;
+}
+const LK = (() => { const v = [-0.35, 0.75, 0.55], m = Math.hypot(...v); return v.map(x => x / m); })();
+// 곡면/관/타원체/선 샘플링은 공통 엔진(shared/engine.js). 여기는 화면 고정 카메라 투영·조명·깊이 기록(pt)만.
+const E = ASCII.createEngine({                // 현재 자세
+  m: [1,0,0,0,1,0,0,0,1], s: 1, refS: 1, cap: 6, pli: 0, plx: 0, ply: 0, plz: 0, plr: 60, pln: 1,
+  proj(x, y, z){ const m = this.m; const X = (m[0] * x + m[1] * y + m[2] * z) * this.s + this.ox, Y = (m[3] * x + m[4] * y + m[5] * z) * this.s + this.oy, Z = (m[6] * x + m[7] * y + m[8] * z) * this.s + this.oz, f = FOC / (FOC - Z); return [this.ax + X * f, this.ay - Y * f, Z]; }, ox: 0, oy: 0, oz: 0, ax: 0, ay: 0, cid: 0, alb: 1, dens: 1, coarse: 1,
+  pose(yaw, pitch, roll, s, ox = 0, oy = 0, oz = 0){
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+    // M = Ry * Rz * Rx
+    const a = [cp, -sp, 0, sp, cp, 0, 0, 0, 1];                    // Rz
+    const b = [a[0], a[1] * cr + a[2] * sr, -a[1] * sr + a[2] * cr,
+               a[3], a[4] * cr + a[5] * sr, -a[4] * sr + a[5] * cr,
+               a[6], a[7] * cr + a[8] * sr, -a[7] * sr + a[8] * cr]; // Rz*Rx
+    this.m = [cy * b[0] + sy * b[6], cy * b[1] + sy * b[7], cy * b[2] + sy * b[8],
+              b[3], b[4], b[5],
+              -sy * b[0] + cy * b[6], -sy * b[1] + cy * b[7], -sy * b[2] + cy * b[8]];
+    this.s = s; this.ox = ox; this.oy = oy; this.oz = oz;
+  },
+  // 한 점 그리기. mat 0 몸, 1 발광, 2 보조색. em = 발광 세기
+  pt(x, y, z, nx, ny, nz, mat, em = 1, two = false){
+    const m = this.m;
+    let X = (m[0] * x + m[1] * y + m[2] * z) * this.s + this.ox;
+    let Y = (m[3] * x + m[4] * y + m[5] * z) * this.s + this.oy;
+    const Z = (m[6] * x + m[7] * y + m[8] * z) * this.s + this.oz;
+    const f = FOC / (FOC - Z);
+    const sx = this.ax + X * f, sy = this.ay - Y * f;
+    const i = (sx / gcw) | 0, j = (sy / gch) | 0;
+    if (i < 0 || j < 0 || i >= gcols || j >= grows) return;
+    const idx = j * gcols + i;
+    let NX = m[0] * nx + m[1] * ny + m[2] * nz, NY = m[3] * nx + m[4] * ny + m[5] * nz, NZ = m[6] * nx + m[7] * ny + m[8] * nz;
+    const nl = Math.hypot(NX, NY, NZ) || 1; NX /= nl; NY /= nl; NZ /= nl;
+    if (two && NZ < 0){ NX = -NX; NY = -NY; NZ = -NZ; }
+    if (mat === 1){
+      const g = em * (0.55 + 0.75 * (1 - Math.abs(NZ)));       // 가장자리가 밝은 반투명 발광
+      if (g > GV[idx]){ GV[idx] = g; GID[idx] = this.cid; }
+      return;
+    }
+    if (Z <= ZB[idx]) return;
+    ZB[idx] = Z; CID[idx] = this.cid; MAT[idx] = mat;
+    const k = Math.max(0, NX * LK[0] + NY * LK[1] + NZ * LK[2]);
+    const rim = Math.pow(1 - Math.abs(NZ), 3) * 0.35;
+    S1[idx] = (0.38 + 0.72 * k + rim) * this.alb;
+    // 탐조등: 커서 위치에서 화면 쪽으로 비추는 점광원
+    if (TX >= 0){
+      let lx = TX - sx, ly = -(TY - sy), lz = 220; const ll = Math.hypot(lx, ly, lz);
+      S2[idx] = (0.25 + Math.max(0, (NX * lx + NY * ly + NZ * lz) / ll) * 0.85 + rim) * this.alb;
+    } else S2[idx] = (0.3 + 0.7 * Math.max(0, NZ)) * this.alb;
+    if (this.pli > 0){                                         // 발광 미끼 같은 국소 광원
+      const dx = this.plx - sx, dy = -(this.ply - sy), dz = this.plz - Z, d = Math.hypot(dx, dy, dz) || 1;
+      const k = Math.max(0, (NX * dx + NY * dy + NZ * dz) / d) * this.pli / (1 + (d / this.plr) ** 2) * this.alb;
+      S1[idx] += k * this.pln; S2[idx] += k;
+    }
+  },
+  // 화면에서 한 칸에 점이 1~2개 찍히도록 표본 수를 정함
+  step(){ return Math.sqrt(gcw * gch) * 1.25 * this.coarse / this.s; }
+}, { surf: 700, tubeU: 800, tubeV: 400, line: 600 });
+
+// ---------- Blender 메시 생물용 호스트 (공통 shared/mesh.js가 호출) ----------
+// 메시 생물은 이렇게 그린다: ASCII.mesh.load(...)로 읽어 두고, gen() 안에서
+//   E.pose(...) → ASCII.mesh.skinSpine(M, boneX, bend) → ASCII.mesh.draw(M, MESH_HOST)
+// 조명은 E.pt(mat 0)와 같은 식(키 라이트 S1 / 탐조등 S2 / 림 / 국소 광원)을 삼각형 단위로 계산한다.
+let meshS1 = 0, meshS2 = 0, meshMat = 0;
+const MESH_HOST = {
+  get cols(){ return gcols; }, get rows(){ return grows; }, cull: -1,
+  project(M){
+    const m = E.m, sc = E.s, n = M.n, P = M.DP;
+    for (let i = 0; i < n; i++){
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+      const X = (m[0] * x + m[1] * y + m[2] * z) * sc + E.ox, Y = (m[3] * x + m[4] * y + m[5] * z) * sc + E.oy, Z = (m[6] * x + m[7] * y + m[8] * z) * sc + E.oz;
+      const f = FOC / (FOC - Z), sx = E.ax + X * f, sy = E.ay - Y * f;
+      M.WX[i] = sx; M.WY[i] = sy; M.ZD[i] = Z;                 // 화면 px, 깊이(클수록 가까움)
+      if (FOC - Z > 1){ M.OK[i] = 1; M.SX[i] = sx / gcw; M.SY[i] = sy / gch; } else M.OK[i] = 0;
+    }
+  },
+  tri(M, a, b, c){
+    const m = E.m, Nn = M.DN, alb = M.AL ? E.alb * (M.AL[a] + M.AL[b] + M.AL[c]) / 3 : E.alb;   // 정점별 밝기(거북 비늘판 경계 등)가 있으면 곱함
+    meshMat = M.MT ? M.MT[a] : 0;                                    // 정점별 재질(오징어 눈 등). 없으면 0
+    let nx = Nn[a * 3] + Nn[b * 3] + Nn[c * 3], ny = Nn[a * 3 + 1] + Nn[b * 3 + 1] + Nn[c * 3 + 1], nz = Nn[a * 3 + 2] + Nn[b * 3 + 2] + Nn[c * 3 + 2];
+    let NX = m[0] * nx + m[1] * ny + m[2] * nz, NY = m[3] * nx + m[4] * ny + m[5] * nz, NZ = m[6] * nx + m[7] * ny + m[8] * nz;
+    const nl = Math.hypot(NX, NY, NZ) || 1; NX /= nl; NY /= nl; NZ /= nl;
+    const sx = (M.WX[a] + M.WX[b] + M.WX[c]) / 3, sy = (M.WY[a] + M.WY[b] + M.WY[c]) / 3;
+    const k = Math.max(0, NX * LK[0] + NY * LK[1] + NZ * LK[2]);
+    const rim = Math.pow(1 - Math.abs(NZ), 3) * 0.35;
+    meshS1 = (0.38 + 0.72 * k + rim) * alb;
+    if (TX >= 0){
+      const lx = TX - sx, ly = -(TY - sy), lz = 220, ll = Math.hypot(lx, ly, lz);
+      meshS2 = (0.25 + Math.max(0, (NX * lx + NY * ly + NZ * lz) / ll) * 0.85 + rim) * alb;
+    } else meshS2 = (0.3 + 0.7 * Math.max(0, NZ)) * alb;
+    if (E.pli > 0){
+      const Z = (M.ZD[a] + M.ZD[b] + M.ZD[c]) / 3, dx = E.plx - sx, dy = -(E.ply - sy), dz = E.plz - Z, d = Math.hypot(dx, dy, dz) || 1;
+      const kp = Math.max(0, (NX * dx + NY * dy + NZ * dz) / d) * E.pli / (1 + (d / E.plr) ** 2) * alb;
+      meshS1 += kp * E.pln; meshS2 += kp;
+    }
+  },
+  put(q, zz){ if (zz <= ZB[q]) return; ZB[q] = zz; CID[q] = E.cid; MAT[q] = meshMat; S1[q] = meshS1; S2[q] = meshS2; }
+};
+const WHALE = { ready: false, M: null };
+ASCII.mesh.load('../shared/whale_mesh.js', 'WHALE_MESH', M => { WHALE.M = M; WHALE.ready = true; });
+const SQUID = { ready: false, M: null };
+ASCII.mesh.load('../shared/squid_mesh.js', 'SQUID_MESH', M => { SQUID.M = M; SQUID.ready = true; });
+const RAY = { ready: false, M: null };
+ASCII.mesh.load('../shared/eagle_ray_mesh.js', 'EAGLE_RAY_MESH', M => { RAY.M = M; RAY.ready = true; });
+const TURTLE = { ready: false, M: null };
+ASCII.mesh.load('../shared/loggerhead_mesh.js', 'LOGGERHEAD_MESH', M => { TURTLE.M = M; TURTLE.ready = true; });
+const ANGLER = { ready: false, M: null };
+ASCII.mesh.load('../shared/anglerfish_mesh.js', 'ANGLER_MESH', M => { ANGLER.M = M; ANGLER.ready = true; });
+const GSHARK = { ready: false, M: null };
+ASCII.mesh.load('../shared/greenland_shark_mesh.js', 'GREENLAND_MESH', M => { GSHARK.M = M; GSHARK.ready = true; });
+const GOBLIN = { ready: false, M: null };
+ASCII.mesh.load('../shared/goblin_shark_mesh.js', 'GOBLIN_MESH', M => { GOBLIN.M = M; GOBLIN.ready = true; });
+
+// 헤엄 경로: 3D 리사주 곡선을 따라가며 진행 방향으로 몸을 돌리고, 꺾일 때 기울어짐
+function swim(t, A, w, ph){
+  const r = ASCII.heading(ASCII.lissajous(A, w, ph), t, 0.45, 0.6);
+  return { x: r.p[0], y: r.p[1], z: r.p[2], yaw: r.yaw, pitch: r.pitch, roll: r.roll };
+}
+function track(cr, x, y){ cr.cx = cr.ax + x; cr.cy = cr.ay - y; }
+
+// ---------- 생물 (3D) ----------
+const CREATURES = [
+{
+  ...SP.sardine, depth: 170, len: 0.2, mlen: 1.1, refS: 42, floor: 42, fine: true, fx: 0.42, box: [-520, -210, 520, 210],
+  gen(t){
+    const wx = 140 * Math.sin(t * 0.09), wz = 120 * Math.sin(t * 0.07 + 1), wy = 25 * Math.sin(t * 0.13);
+    track(this, wx, wy);
+    const cx = this.cx, cy = this.cy, dd = Math.hypot(cx - TX, cy - TY) + 1, push = TX < 0 ? 0 : (1 - smooth(60, 260, dd)) * (hovIt === this ? 0.12 : 1);   // 카드가 떠 있는 동안은 거의 안 피함
+    const tilt = 0.4, ct = Math.cos(tilt), st = Math.sin(tilt);
+    for (let i = 0; i < 64; i++){
+      const a = i * 2.39996 + t * 0.45 * (1 + (i % 3) * 0.08);
+      const R = 6 + (i * 0.37 % 1) * 2.8 + push * 3;
+      const h = ((i * 0.618) % 1 - 0.5) * 3.4 + 0.3 * Math.sin(t + i);
+      let x = R * Math.cos(a), y = h, z = R * Math.sin(a);
+      const y2 = y * ct - z * st, z2 = y * st + z * ct;
+      const yaw = Math.atan2(-Math.cos(a), -Math.sin(a));
+      const wig = 0.2 * Math.sin(t * 12 + i);
+      E.pose(yaw, 0.15 * Math.sin(a), tilt * Math.cos(a), this.S, x * 30 * this.S / 42 + wx, y2 * 30 * this.S / 42 + wy, z2 * 30 * this.S / 42 + wz);
+      SH.sardine(E, wig, u => 0.75 + 0.35 * (u < 0.25 ? 1 : 0.6));
+    }
+  }
+},
+{
+  name: '샛비늘치', len: 0.1, mlen: 1.1, refS: 72, floor: 52, fine: true, size: '몸길이 대부분 15cm 이하', sci: 'Myctophidae', depth: 520, fx: 0.6, box: [-300, -110, 300, 110], col: [120, 132, 155], glowCol: [120, 235, 255],
+  fact: '배의 발광기로 아래에서 올려다볼 때 생기는 그림자를 지워요. 밤이면 수면 가까이 올라왔다가 낮에 다시 내려가요.',
+  gen(t){
+    this.off = this.off || [];
+    for (let i = 0; i < 7; i++){
+      const ph = t * 0.35 + i * 0.9;
+      let px = ((i * 97 + t * 16) % 540) - 270, py = (i % 4) * 34 - 50 + Math.sin(t * 0.8 + i) * 8, pz = 60 * Math.sin(ph);
+      const sx = this.ax + px, sy = this.ay + py, dd = Math.hypot(sx - TX, sy - TY) + 1;
+      const push = TX < 0 ? 0 : 120 * gauss(dd, 140) * (hovIt === this ? 0.12 : 1);
+      const o = this.off[i] || [0, 0];
+      o[0] += ((sx - TX) / dd * push - o[0]) * 0.15; o[1] += ((sy - TY) / dd * push - o[1]) * 0.15;
+      this.off[i] = o;
+      const yaw = -0.5 * Math.cos(ph) + (o[0] < -20 ? Math.PI : 0);
+      const wig = 0.15 * Math.sin(t * 9 + i);
+      E.pose(yaw, 0.1 * Math.sin(t + i), 0.2 * Math.sin(ph), this.S, px + o[0], -(py + o[1]), pz);
+      E.tube(12, 8, u => [0.5 - u, 0, wig * u * u], u => { const r = 0.13 * Math.pow(Math.sin(Math.PI * Math.min(0.98, u * 1.05 + 0.03)), 0.6) + 0.01; return [r, r * 0.6]; }, 0);
+      E.surf(3, 4, (u, v) => [-0.52 - 0.18 * u, (v - 0.5) * 0.34 * (0.3 + u), wig], 0, { two: true });
+      E.ellip(0.36, 0.03, 0.06, 0.07, 0.07, 0.03, 8, 2);
+      E.ellip(0.36, 0.03, -0.06, 0.07, 0.07, 0.03, 8, 2);
+      for (let k = 0; k < 7; k++) for (const sz of [-0.045, 0.045]) E.pt(0.3 - k * 0.1, -0.1, sz, 0, -1, 0, 1, 0.75);
+    }
+  }
+},
+{
+  ...SP.squid, len: 12, mlen: 6.9, refS: 92, fx: 0.5, minVis: 0.55, box: [-1500, -420, 1500, 420], altCol: [235, 230, 220],
+  gen(t){
+    const jet = 0.5 - 0.5 * Math.cos(t * 1.3);                       // 수축할 때 앞으로 튀어나감
+    const sw = swim(t + 0.35 * Math.sin(t * 1.3), [W * 0.16, 45, 150], [0.1, 0.07, 0.13], [0, 1, 2]);
+    sw.z += 850;                                                     // 카메라 쪽으로 당겨 약 1.5배 크게 (FOC 2600 기준)
+    track(this, sw.x, sw.y);
+    if (SQUID.ready){                                                // Blender 메시(m 단위) → px/m = S * mlen / len, 움직임은 shared/squid_rig.js
+      E.pose(sw.yaw, sw.pitch, sw.roll, this.S * this.mlen / this.len, sw.x, sw.y, sw.z);
+      ASCII.mesh.skinSquid(SQUID.M, t, jet); ASCII.mesh.draw(SQUID.M, MESH_HOST); return;
+    }
+    E.pose(sw.yaw, sw.pitch, sw.roll, this.S, sw.x, sw.y, sw.z);
+    SH.squid(E, t, jet, { eyeMat: 2 });                              // 메시 로딩 전/실패 시 절차적 모델
+  }
+},
+{
+  ...SP.whale, len: 16, mlen: 13, refS: 38, fx: 0.5, minVis: 0.55, box: [-1600, -520, 1600, 520],
+  gen(t){
+    const sw = swim(t, [W * 0.12, 45, 120], [0.045, 0.08, 0.06], [0.5, 0, 1.2]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, sw.pitch * 0.6 + 0.04 * Math.sin(t * 1.1), sw.roll * 0.5, this.S, sw.x, sw.y, sw.z);
+    if (WHALE.ready){                                                // 잠수정 버전과 같은 Blender 메시(m 단위) → px/m = S * mlen / len
+      E.pose(sw.yaw, sw.pitch * 0.6 + 0.04 * Math.sin(t * 1.1), sw.roll * 0.5, this.S * this.mlen / this.len, sw.x, sw.y, sw.z);
+      ASCII.mesh.skinSpine(WHALE.M, ASCII.WHALE_BONE_X, SH.whaleBend(t)); ASCII.mesh.draw(WHALE.M, MESH_HOST); return;
+    }
+    SH.whale(E, t);                                                  // 메시 로딩 전/실패 시 절차적 모델
+  }
+},
+{
+  ...SP.jelly, len: 0.2, mlen: 2, refS: 145, floor: 160, fine: true, fx: 0.4, box: [-420, -230, 420, 560], glowName: true,
+  gen(t){
+    const c = SH.jellyPulse(t);
+    const jx = W * 0.14 * Math.sin(t * 0.05), jz = 140 * Math.sin(t * 0.07), jy = 55 * Math.sin(t * 0.09) + 22 * c;   // 박동마다 위로 밀려 올라감
+    track(this, jx, jy + this.S * 0.4);
+    this.flash = nearCursor(this.cx, this.cy + 40, 170) * TP;
+    const fl = 1.3 * (1 + this.flash * (1 + Math.sin(t * 15)));
+    E.pose(t * 0.18, 0.2 * Math.sin(t * 0.3) - 0.25 * Math.cos(t * 0.05), 0.12 * Math.sin(t * 0.23) + 0.2 * Math.cos(t * 0.07), this.S, jx, this.S * 0.4 + jy, jz);
+    SH.jelly(E, t, fl, { flip: true });
+  }
+},
+{
+  name: '심해아귀', len: 0.18, mlen: 2.9, refS: 96, size: '암컷 몸길이 약 18cm', sci: 'Melanocetus johnsonii', depth: 2330, fx: 0.58, gain: 0.55, minVis: 0.32, floor: 210, fine: true, box: [-520, -330, 520, 280], col: [150, 112, 98], glowCol: [150, 255, 220], altCol: [235, 230, 215],
+  fact: '머리 위 미끼에서 나는 빛으로 먹이를 꾀어요. 그 빛은 미끼 속에 사는 공생 박테리아가 만들어요.',
+  gen(t){
+    const sw = swim(t, [160, 35, 130], [0.05, 0.09, 0.04], [0, 0, 1]);
+    track(this, sw.x, sw.y);
+    const near = nearCursor(this.cx + 0.6 * this.S, this.cy - 1.2 * this.S, 140) * TP;
+    const pulse = (0.75 + 0.25 * Math.sin(t * 2.2)) * (1 - 0.92 * near);
+    const gph = (t / 6.5) % 1, gape = Math.max(smooth(0.1, 0.22, gph) * (1 - smooth(0.42, 0.65, gph)), 0.9 * near);   // 주기적으로, 또는 커서가 미끼에 다가오면 입을 크게 벌림
+    const jd = 0.3 * gape;                                                                                          // 아래턱이 내려가는 양
+    if (ANGLER.ready){                                               // Blender 메시(몸길이 0.85 단위 → 절차적 모델 몸길이 2에 맞춰 2.35배), 움직임은 shared/anglerfish_rig.js
+      const K = 2.35;
+      E.pose(-0.95 + 0.5 * Math.sin(t * 0.13), 0.12 * Math.sin(t * 0.21), 0.08 * Math.sin(t * 0.17), this.S * K, sw.x, sw.y + 6 * Math.sin(t * 0.6), sw.z);
+      const es = ASCII.ANGLER_ESCA, lo = ASCII.mesh.anglerLure(t), ex = es[0] + lo[0], ey = es[1] + lo[1], ez = es[2] + lo[2];
+      { const q = E.proj(ex + 0.01, ey, ez); E.plx = q[0]; E.ply = q[1]; E.plz = q[2]; E.plr = this.S * 1.3; E.pli = 2.4 * pulse; }   // 미끼 빛이 얼굴·이빨을 비춤
+      ASCII.mesh.skinAngler(ANGLER.M, t, gape); ASCII.mesh.draw(ANGLER.M, MESH_HOST);
+      // 발광 미끼(에스카): 빛나는 구슬 + 늘어진 짧은 촉수 + 은은한 빛무리
+      E.ellip(ex, ey, ez, 0.04, 0.047, 0.04, 14, 1, { em: () => 1.6 * pulse });
+      for (let k = 0; k < 4; k++){ const a = k * 1.6; E.line(10, u => [ex + 0.06 * u * Math.cos(a), ey - 0.05 - 0.05 * u, ez + 0.06 * u * Math.sin(a)], 1, u => 0.8 * pulse * (1 - u)); }
+      E.ellip(ex, ey, ez, 0.14, 0.14, 0.14, 20, 1, { em: () => 0.18 * pulse });
+      return;
+    }
+    E.pose(-0.95 + 0.5 * Math.sin(t * 0.13), 0.12 * Math.sin(t * 0.21), 0.08 * Math.sin(t * 0.17), this.S, sw.x, sw.y + 6 * Math.sin(t * 0.6), sw.z);
+    { const rp = [0.35 + 0.78, 0.8 + 0.38 * Math.sin(2.3) - 0.06, 0], q = E.proj(rp[0] + 0.03, rp[1], rp[2]); E.plx = q[0]; E.ply = q[1]; E.plz = q[2]; E.plr = this.S * 1.3; E.pli = 2.4 * pulse; }
+    // 몸통: 머리가 크고 꼬리로 갈수록 가늘어지는 공 모양, 앞쪽에 크게 벌린 입
+    const R0 = u => 0.9 * Math.sqrt(Math.sin(Math.PI * (0.04 + 0.96 * u))) * (1 - 0.55 * u * u) + 0.04;
+    const body = (u, v) => { const th = v * Math.PI * 2, r = R0(u); return [1.0 - 2.0 * u, 0.05 * (1 - u) + r * Math.cos(th), r * 0.82 * Math.sin(th)]; };
+    const inMouth = p => p[0] > 0.5 && p[1] < 0.12 && p[1] > -0.38 - jd && Math.abs(p[2]) < 0.62;
+    E.surf(70, 44, body, 0, { skip: inMouth, alb: (u, v, p) => 0.72 + 0.16 * Math.sin(u * 70 + v * 9) * Math.sin(v * 46) - (Math.abs(Math.cos(v * Math.PI * 2)) < 0.06 ? 0.25 : 0) });
+    // 입 안: 어두운 오목면
+    E.surf(26, 20, (u, v) => { const th = u * Math.PI, ph = v * Math.PI; return [0.5 + 0.42 * Math.sin(th) * Math.sin(ph), -0.13 - 0.5 * jd + (0.24 + 0.5 * jd) * Math.cos(ph), 0.58 * Math.cos(th) * Math.sin(ph)]; }, 0, { two: true, alb: () => 0.1 });
+    // 입술과 이빨: 위턱 이빨은 아래로, 아래턱 이빨은 위로 길게 뻗음
+    const lipU = f => [0.56 + 0.42 * Math.cos(f), 0.12, 0.62 * Math.sin(f)];
+    const lipL = f => [0.64 + 0.42 * Math.cos(f) - 0.2 * jd, -0.38 - jd, 0.6 * Math.sin(f)];
+    E.tube(30, 6, u => lipU((u - 0.5) * 2.3), () => [0.035, 0.035], 0);
+    E.tube(30, 6, u => lipL((u - 0.5) * 2.3), () => [0.045, 0.045], 0);
+    for (let k = 0; k < 15; k++){
+      const f = (k / 14 - 0.5) * 2.1, p = lipU(f), L = 0.13 + 0.17 * hash(k, 3);
+      E.tube(8, 4, u => [p[0] + 0.03 * u, p[1] - L * u, p[2] * (1 - 0.15 * u)], u => [0.016 * (1 - u) + 0.004, 0.016 * (1 - u) + 0.004], 2);
+    }
+    for (let k = 0; k < 13; k++){
+      const f = (k / 12 - 0.5) * 2.0, p = lipL(f), L = 0.12 + 0.2 * hash(k, 7);
+      E.tube(8, 4, u => [p[0] - 0.02 * u, p[1] + L * u, p[2] * (1 - 0.15 * u)], u => [0.016 * (1 - u) + 0.004, 0.016 * (1 - u) + 0.004], 2);
+    }
+    // 눈
+    for (const sz of [-1, 1]) E.ellip(0.5, 0.34, sz * 0.5, 0.07, 0.07, 0.04, 10, 0, { alb: () => 0.06 });
+    // 가슴지느러미: 부채꼴, 줄기 무늬, 천천히 펄럭임
+    const flap = 0.35 * Math.sin(t * 2.4);
+    for (const sz of [-1, 1]) E.surf(10, 14, (u, v) => { const a = (v - 0.5) * 1.5 + sz * flap; return [-0.15 - 0.38 * u * Math.cos(a), -0.05 + 0.38 * u * Math.sin(a), sz * (0.6 + 0.22 * u)]; }, 0,
+      { two: true, alb: (u, v) => 0.4 + 0.45 * Math.pow(Math.abs(Math.cos(v * Math.PI * 7)), 4) });
+    // 등지느러미, 뒷지느러미
+    for (const sy of [1, -1]) E.surf(8, 8, (u, v) => { const uu = 0.6 + 0.2 * v, x = 1 - 2 * uu, r = R0(uu); return [x, sy * (r + 0.22 * u * Math.sin(Math.PI * v)), 0.05 * Math.sin(t * 3)]; }, 0,
+      { two: true, alb: (u, v) => 0.4 + 0.4 * Math.pow(Math.abs(Math.cos(v * Math.PI * 5)), 4) });
+    // 꼬리지느러미
+    const sweep = 0.12 * Math.sin(t * 3);
+    E.surf(10, 14, (u, v) => [-0.98 - 0.45 * u, (v - 0.5) * 0.85 * (0.25 + u), sweep * u], 0,
+      { two: true, alb: (u, v) => 0.4 + 0.45 * Math.pow(Math.abs(Math.cos(v * Math.PI * 6)), 4) });
+    // 낚싯대(일리시움)와 발광 미끼(에스카)
+    const rod = u => [0.35 + 0.78 * u, 0.8 + 0.38 * Math.sin(u * 2.3), 0];
+    E.tube(26, 5, rod, u => [0.024 - 0.01 * u, 0.024 - 0.01 * u], 0);
+    const [lx, ly] = rod(1);
+    E.ellip(lx + 0.03, ly - 0.06, 0, 0.09, 0.11, 0.09, 14, 1, { em: () => 1.6 * pulse });
+    for (let k = 0; k < 4; k++){ const a = k * 1.6; E.line(10, u => [lx + 0.03 + 0.14 * u * Math.cos(a), ly - 0.12 - 0.12 * u, 0.14 * u * Math.sin(a)], 1, u => 0.8 * pulse * (1 - u)); }
+    E.ellip(lx + 0.03, ly - 0.06, 0, 0.32, 0.32, 0.32, 20, 1, { em: () => 0.18 * pulse });
+  }
+},
+{
+  name: '관해파리', len: 40, mlen: 1, refS: 1, size: '40m 이상', sci: 'Siphonophorae', depth: 2300, span: [2300, 3200], dLabel: '2,300–3,200 m', fx: 0.13,
+  box: [-170, 0, 170, 0], col: [0,0,0], glowCol: [150, 165, 255], glowName: true, labelAt: [0.02, -60],   // 라벨은 왼쪽 여백에 두어 가운데로 지나가는 다른 생물과 겹치지 않게
+  fact: '수많은 개체가 사슬처럼 이어져 한 몸처럼 사는 군체예요. 길이가 40m를 넘는 개체도 발견됐어요. 대부분 빛을 내요.',
+  gen(t, yOf){
+    const [top, bot] = this.span, len = bot - top, pos = (t * 70) % len;
+    E.pose(0, 0, 0, 1, 0, 0, 0); E.ay = 0;
+    const d0 = Math.max(top, CAM - HH / 2 / PPM - 20), d1 = Math.min(bot, CAM + HH / 2 / PPM + 20);
+    for (let d = d0; d < d1; d += 1.2 / densityAt(d)){
+      const env = smooth(top, top + 25, d) * (1 - smooth(bot - 50, bot, d));
+      const pulse = gauss(d - top - pos, 22) + gauss(d - top - ((pos + len / 2) % len), 22);
+      const cx = 70 * Math.sin(d * 0.012 + t * 0.25) + 25 * Math.sin(d * 0.031 - t * 0.4), sy = yOf(d);
+      const em = env * (0.7 + 1.3 * pulse) * (1.5 + 2.4 * nearCursor(this.ax + cx, sy, 230) * TP);   // 평소에도 더 밝게, 커서를 대면 그 부분이 확 번쩍
+      const th = d * 0.09 + t * 0.7, hx = 30 * Math.cos(th), hz = 30 * Math.sin(th);
+      E.pt(cx, -sy, 0, 0, 0, 1, 1, em * 0.7, true);
+      if (Math.abs(((d / 9) % 1) - 0.5) < 0.07){
+        for (let a = 0; a < 14; a++){ const ang = a / 14 * Math.PI * 2, r = 9; E.pt(cx + hx + r * Math.cos(ang), -sy + r * Math.sin(ang) * 0.8, hz + r * Math.sin(ang), Math.cos(ang), Math.sin(ang), 0.5, 1, em * 1.1, true); }
+        for (let u = 0; u < 1; u += 0.08) E.pt(cx + hx * (1 + u * 1.6), -sy - u * 26, hz * (1 + u * 1.6), 0, 0, 1, 1, em * 0.5 * (1 - u), true);
+      }
+    }
+  }
+},
+{
+  name: '덤보문어', len: 0.3, mlen: 2.2, refS: 110, floor: 160, fine: true, size: '몸길이 약 20~30cm', sci: 'Grimpoteuthis', depth: 5800, fx: 0.42, box: [-480, -330, 480, 300], col: [235, 152, 176], glowCol: [0,0,0], altCol: [40, 25, 30],
+  fact: '귀처럼 생긴 지느러미를 펄럭이며 헤엄쳐요. 가장 깊은 곳에 사는 문어 무리 중 하나예요.',
+  gen(t){
+    const dx = 150 * Math.sin(t * 0.07), dz = 110 * Math.sin(t * 0.05 + 2), dy = 40 * Math.sin(t * 0.11) + 8 * Math.sin(t * 1.1);
+    track(this, dx + (this.sh || 0), dy);
+    const n = nearCursor(this.cx, this.cy, 160) * TP * (hovIt === this ? 0.12 : 1), dir = TX < this.cx ? 1 : -1;
+    this.sh = (this.sh || 0) + (dir * n * 70 - (this.sh || 0)) * 0.05;
+    const flap = Math.sin(t * (2.2 + Math.abs(this.sh) / 25)) * 0.5;
+    E.pose(t * 0.25, 0.25 * Math.sin(t * 0.4), 0.15 * Math.sin(t * 0.3) + 0.2 * Math.cos(t * 0.07), this.S, dx + this.sh, dy, dz);
+    E.ellip(0, 0.45, 0, 0.72, 0.85, 0.72, 40, 0);
+    E.ellip(0.5, 0.35, 0.42, 0.09, 0.09, 0.05, 8, 2); E.ellip(0.5, 0.35, -0.42, 0.09, 0.09, 0.05, 8, 2);
+    for (const sz of [-1, 1]) E.surf(8, 6, (u, v) => { const a = sz * (0.6 + flap * sz); return [(v - 0.5) * 0.5 * (1 - u * 0.5), 0.7 + Math.sin(a) * 0.45 * u, sz * 0.68 + Math.cos(a) * 0.45 * u * sz]; }, 0, { two: true });
+    E.surf(48, 12, (u, v) => { const th = u * Math.PI * 2, y = -0.15 - v * 0.75 - 0.08 * Math.cos(th * 8 + t), r = 0.66 + 0.4 * v + 0.07 * Math.cos(th * 8) * v + 0.05 * Math.sin(t * 2 + th) * v;
+      return [r * Math.cos(th), y, r * Math.sin(th)]; }, 0, { two: true, alb: (u, v) => 0.65 + 0.35 * Math.pow(Math.abs(Math.cos(u * Math.PI * 8)), 6) });
+  }
+},
+{
+  ...SP.hadalAmphipod, len: 0.8, mlen: 4.2, floor: 560, fine: true, fx: 0.32, labelAt: [0.62, -20], minVis: 0.3, box: [-420, -240, 420, 240],
+  gen(t){
+    const sw = swim(t, [W * 0.05, 14, 60], [0.05, 0.07, 0.06], [0.2, 1, 2]);                                           // 무리 전체가 느슨하게 떠다님
+    track(this, sw.x, sw.y);
+    E.pose(0.3 * Math.sin(t * 0.07), 0.2, 0.06 * Math.sin(t * 0.13), this.S, sw.x, sw.y, sw.z);
+    SH.hadalAmphipod(E, t);
+  }
+},
+{
+  ...SP.swimCucumber, len: 0.22, mlen: 2.4, floor: 270, fine: true, fx: 0.62, labelAt: [0.2, -20], minVis: 0.3, box: [-360, -240, 360, 240],
+  gen(t){
+    const sw = swim(t, [W * 0.13, 28, 110], [0.05, 0.08, 0.05], [0, 1, 1.6]);
+    track(this, sw.x, sw.y - 10 * Math.sin(t * 1.5));                                                                    // 막을 펄럭일 때마다 살짝 밀려 오름
+    E.pose(sw.yaw, 0.2 + sw.pitch * 0.5, sw.roll * 0.6 + 0.12, this.S, sw.x, sw.y, sw.z);
+    SH.swimCucumber(E, t);
+  }
+},
+{
+  ...SP.seaAngel, len: 0.03, mlen: 1.5, floor: 110, fine: true, fx: 0.78, labelAt: [0.04, 40], minVis: 0.4, box: [-200, -170, 200, 170],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 50, 80], [0.09, 0.12, 0.07], [0.6, 1, 1.8]);                                           // 팔랑이며 천천히 떠올랐다 가라앉음
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw * 0.5 + 0.55, sw.pitch * 0.6 + 0.4, sw.roll * 0.8, this.S, sw.x, sw.y, sw.z);   // 3/4 각도로 두 날개가 V자로 보임
+    SH.seaAngel(E, t);
+  }
+},
+{
+  ...SP.nautilus, len: 0.2, mlen: 2.0, floor: 240, fine: true, fx: 0.34, labelAt: [0.62, -30], minVis: 0.4, box: [-300, -260, 300, 260],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 36, 100], [0.06, 0.09, 0.05], [0, 1, 1.6]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw * 0.7 + 0.35, 0.12 + 0.12 * Math.sin(t * 0.8), sw.roll * 0.8, this.S, sw.x, sw.y, sw.z);
+    SH.nautilus(E, t);
+  }
+},
+{
+  ...SP.fireflySquid, len: 0.06, mlen: 2.0, floor: 250, fine: true, fx: 0.36, labelAt: [0.62, -20], minVis: 0.4, glowName: true, box: [-330, -220, 330, 220],
+  gen(t){
+    const sw = swim(t, [W * 0.11, 40, 100], [0.07, 0.1, 0.06], [0.4, 1, 1.6]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, sw.pitch * 0.8, sw.roll, this.S, sw.x, sw.y, sw.z);
+    SH.fireflySquid(E, t);
+  }
+},
+{
+  ...SP.atolla, len: 0.13, mlen: 3.0, floor: 320, fine: true, fx: 0.66, labelAt: [0.2, -30], minVis: 0.4, glowName: true, box: [-340, -230, 340, 480],
+  gen(t){
+    const c = SH.jellyPulse(t);
+    const jx = W * 0.08 * Math.sin(t * 0.05), jz = 100 * Math.sin(t * 0.06), jy = 40 * Math.sin(t * 0.08) + 18 * c;
+    track(this, jx, jy + this.S * 0.3);
+    this.flash = nearCursor(this.cx, this.cy + 40, 170) * TP;
+    const fl = 1.3 * (1 + this.flash * (1 + Math.sin(t * 15)));
+    E.pose(t * 0.15, 0.18 * Math.sin(t * 0.3) - 0.2, 0.1 * Math.sin(t * 0.21), this.S, jx, this.S * 0.3 + jy, jz);
+    if (this.flash > 0.02){ const q = E.proj(0, 0.3, 1.6); E.plx = q[0]; E.ply = q[1]; E.plz = q[2]; E.plr = this.S * 2.2; E.pli = 2.6 * this.flash; }   // 커서를 대면 붉은 몸통이 빛을 받아 또렷해짐
+    SH.atolla(E, t, fl);
+  }
+},
+{
+  ...SP.seaSpider, len: 0.4, mlen: 4.4, floor: 400, fine: true, fx: 0.38, labelAt: [0.72, -40], minVis: 0.4, box: [-420, -240, 420, 240],
+  gen(t){
+    const sw = swim(t, [W * 0.06, 10, 60], [0.04, 0.06, 0.05], [0.2, 1, 2]);                                            // 해저를 천천히 걸어 다님
+    track(this, sw.x, sw.y);
+    E.pose(0.5 + 0.35 * Math.sin(t * 0.06), 0.28, 0.04 * Math.sin(t * 0.1), this.S, sw.x, sw.y + 0.3 * this.S, sw.z);
+    SH.seaSpider(E, t);
+  }
+},
+{
+  ...SP.seahorse, len: 0.1, mlen: 2.0, floor: 120, fine: true, fx: 0.2, labelAt: [0.31, -30], minVis: 0.4, box: [-200, -240, 200, 240],
+  gen(t){
+    const sw = swim(t, [W * 0.07, 24, 60], [0.11, 0.2, 0.08], [0.2, 1, 1.8]);                                           // 몸을 세운 채 위아래로 살랑살랑 떠다님(수면 위로 안 나가게 폭 제한)
+    track(this, sw.x, sw.y);
+    E.pose(0.5 * Math.sin(t * 0.25) + 0.2, 0.1 * Math.sin(t * 0.9) + 0.05 * Math.sin(t * 0.3), 0.12 * Math.sin(t * 0.6), this.S, sw.x, sw.y, sw.z);
+    SH.seahorse(E, t);
+  }
+},
+{
+  ...SP.moonJelly, len: 0.2, mlen: 2.4, floor: 140, fine: true, fx: 0.64, labelAt: [0.76, 50], minVis: 0.4, box: [-320, -220, 320, 400],
+  gen(t){
+    const c = SH.jellyPulse(t);
+    const jx = W * 0.07 * Math.sin(t * 0.05), jz = 90 * Math.sin(t * 0.06), jy = 35 * Math.sin(t * 0.08) + 18 * c;
+    track(this, jx, jy + this.S * 0.3);
+    E.pose(t * 0.1, 0.55 + 0.1 * Math.sin(t * 0.25), 0.12 * Math.sin(t * 0.21), this.S, jx, this.S * 0.3 + jy, jz);   // 위에서 내려다보는 각도로 말발굽 고리가 보임
+    SH.moonJelly(E, t);
+  }
+},
+{
+  ...SP.pufferfish, len: 0.25, mlen: 1.8, floor: 110, fine: true, fx: 0.26, labelAt: [0.58, 40], minVis: 0.4, box: [-320, -230, 320, 230],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 30, 90], [0.06, 0.09, 0.05], [0.4, 1, 1.6]);                                           // 뒤뚱뒤뚱 느리게 헤엄침
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, sw.pitch * 0.8 + 0.1, sw.roll * 1.1, this.S, sw.x, sw.y, sw.z);
+    SH.pufferfish(E, t);
+  }
+},
+{
+  ...SP.lionfish, len: 0.3, mlen: 2.0, floor: 160, fine: true, fx: 0.62, labelAt: [0.8, 40], minVis: 0.4, box: [-300, -230, 300, 230],
+  gen(t){
+    const sw = swim(t, [W * 0.07, 14, 70], [0.05, 0.08, 0.05], [0.4, 1, 1.6]);                                          // 지느러미를 펴고 천천히 떠다님
+    track(this, sw.x, sw.y);
+    E.pose(0.3 * Math.sin(t * 0.1) + 0.6, 0.05 * Math.sin(t * 0.2), 0.25 + sw.roll * 0.5, this.S, sw.x, sw.y, sw.z);   // 3/4 각도로 부채 지느러미가 보임
+    SH.lionfish(E, t);
+  }
+},
+{
+  ...SP.cuttlefish, len: 0.2, mlen: 2.3, floor: 130, fine: true, fx: 0.3, labelAt: [0.05, 50], minVis: 0.4, box: [-320, -200, 320, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 20, 80], [0.06, 0.1, 0.05], [0, 1, 1.6]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw * 0.6 + 0.2, 0.1 + sw.pitch * 0.3, 1.1 + sw.roll * 0.3, this.S, sw.x, sw.y, sw.z);                           // 위에서 내려다봐 몸 위 무늬 물결이 보임
+    SH.cuttlefish(E, t);
+  }
+},
+{
+  name: '마리아나꼼치', len: 0.29, mlen: 3, refS: 125, size: '몸길이 약 30cm', sci: 'Pseudoliparis swirei', depth: 8000, fx: 0.5, minVis: 0.3, floor: 240, fine: true, box: [-800, -260, 800, 260], col: [245, 212, 218], glowCol: [0,0,0], altCol: [215, 120, 132],
+  fact: '8,000m 근처에서 촬영된 물고기예요. 몸이 젤리처럼 물렁하고 뼈 일부가 연골이라 엄청난 수압을 버텨요.',
+  gen(t){
+    // 올챙이 모양: 크고 둥근 머리, 길게 가늘어지는 반투명 몸, 꼬리까지 이어지는 등·뒷지느러미
+    const wave = u => 0.26 * Math.sin(t * 2 - u * 5.5) * Math.pow(u, 1.4);
+    const sw = swim(t, [W * 0.22, 35, 160], [0.07, 0.11, 0.09], [2, 0, 0.5]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, sw.pitch * 0.6, sw.roll * 0.5, this.S, sw.x, sw.y, sw.z);
+    const X = u => 1.3 - 3 * u;
+    const Rr = u => 0.46 * Math.sqrt(Math.sin(Math.PI * (0.03 + 0.97 * Math.min(u * 2.2, 0.5)))) * Math.pow(1 - u, 1.05) + 0.02;
+    const body = (u, v) => { const th = v * Math.PI * 2, r = Rr(u); return [X(u), 0.03 * (1 - u) + r * (Math.cos(th) > 0 ? 0.92 : 0.78) * Math.cos(th), r * 0.86 * Math.sin(th) + wave(u)]; };
+    const organ = (u, p) => u > 0.12 && u < 0.36 && p[1] < 0.05;                   // 비치는 내장
+    const mouth = (u, p) => u < 0.05 && p[1] < -0.02 && p[1] > -0.12;
+    const gill = (u, v) => Math.abs(u - 0.15) < 0.008 && Math.cos(v * Math.PI * 2) < 0.5;
+    E.surf(64, 36, body, 0, {
+      mat: (u, v, p) => organ(u, p) ? 2 : 0,
+      alb: (u, v, p) => mouth(u, p) || gill(u, v) ? 0.15 : organ(u, p) ? 0.7 + 0.25 * vnoise(u * 30, v * 12) : 0.58 + 0.14 * vnoise(u * 40 + 2, v * 30) + (hash(Math.floor(u * 90), Math.floor(v * 40)) > 0.97 && u < 0.2 ? -0.3 : 0)
+    });
+    // 눈: 작고 검은 눈과 밝은 테
+    for (const sz of [-1, 1]){ E.ellip(1.02, 0.17, sz * 0.27, 0.06, 0.06, 0.035, 10, 0, { alb: () => 0.07 }); E.tube(14, 3, u => [1.02 + 0.075 * Math.cos(u * 6.28), 0.17 + 0.075 * Math.sin(u * 6.28), sz * 0.29], () => [0.012, 0.012], 0, { alb: () => 1 }); }
+    // 입술
+    E.tube(18, 4, u => { const a = (u - 0.5) * 2.2; return [1.28 - 0.1 * (1 - Math.cos(a)), -0.08, 0.3 * Math.sin(a)]; }, () => [0.025, 0.02], 0, { alb: () => 0.75 });
+    // 가슴지느러미: 넓은 위쪽 부채 + 손가락처럼 갈라진 아래쪽 줄기(바닥을 더듬는 용도)
+    const fl = 0.25 * Math.sin(t * 2.6);
+    for (const sz of [-1, 1]){
+      E.surf(10, 16, (u, v) => { const a = -0.2 + v * 1.3 + sz * fl * 0.5; return [0.62 - 0.55 * u * Math.cos(a), -0.02 + 0.45 * u * Math.sin(a) * 0.9, sz * (0.36 + 0.26 * u)]; }, 0,
+        { two: true, alb: (u, v) => 0.3 + 0.45 * Math.pow(Math.abs(Math.cos(v * Math.PI * 9)), 5) });
+      for (let k = 0; k < 5; k++){ const a = -0.5 - k * 0.22; E.tube(12, 3, u => [0.6 - 0.5 * u * Math.cos(a) + 0.05 * u * Math.sin(t * 3 + k), -0.12 + 0.5 * u * Math.sin(a), sz * (0.34 + 0.12 * u)], u => [0.014 * (1 - 0.6 * u), 0.014 * (1 - 0.6 * u)], 0, { alb: () => 0.8 }); }
+    }
+    // 등지느러미·뒷지느러미·꼬리: 몸통 물결을 따라 함께 출렁임, 지느러미 줄기 무늬
+    for (const sg of [1, -1]) E.surf(48, 6, (u, v) => {
+      const uu = (sg > 0 ? 0.24 : 0.34) + (1 - (sg > 0 ? 0.24 : 0.34)) * u, r = Rr(uu), hgt = (sg > 0 ? 0.3 : 0.26) * Math.sin(Math.PI * Math.min(1, u * 1.3 + 0.15)) * (1 - 0.4 * u);
+      return [X(uu), sg * (r * (sg > 0 ? 0.92 : 0.78) + hgt * v), wave(uu) + 0.04 * v * Math.sin(t * 3 - u * 8)];
+    }, 0, { two: true, alb: (u, v) => 0.25 + 0.35 * Math.pow(Math.abs(Math.cos(u * Math.PI * 34)), 6) * (0.4 + 0.6 * v) });
+  }
+},
+{
+  name: '고래 낙하', labelAt: [0.04, -265], dcap: 3.5, len: 16, mlen: 14, refS: 50, size: '뼈대 길이 약 16m', sci: 'Physeter macrocephalus', depth: FLOOR - 62, fx: 0.36, minVis: 0.85, box: [-1150, -360, 1150, 200], col: [225, 218, 200], glowCol: [0,0,0], altCol: [220, 70, 70],
+  fact: '죽은 고래가 해저에 가라앉으면 수십 년 동안 심해 생물의 먹이터가 돼요. 뼈만 먹고 사는 오세닥스(Osedax) 벌레도 여기 모여요.',
+  gen(t, yOf){
+    // 뼈대는 고정. 바닥 높이에 맞춰 놓고, 썩은 사체처럼 갈비뼈가 양옆으로 벌어져 퇴적층 위에 누운 모습
+    const floorY = yOf(FLOOR - 25), S = this.S;
+    E.pose(0.42, 0, 0.42, S, 0, this.ay + 0.42 * S - floorY, 0);
+    const bone = (u, v) => 0.72 + 0.22 * vnoise(u * 23 + v * 7, v * 19 + u * 3);
+    const osedax = (x, y, z, n) => { for (let q = 0; q < n; q++){ const a = q * 2.4, r = 0.03 + 0.05 * hash(q, x * 10); E.pt(x + r * Math.cos(a), y + 0.04 + 0.05 * hash(q, 3), z + r * Math.sin(a), 0, 1, 0, 2); } };
+    // 척추: 몸통뼈, 위로 솟은 극돌기, 옆으로 뻗은 횡돌기, 꼬리 쪽 아래 V자 혈관궁
+    const NV = 40, vx = k => 2.75 - k * 0.255, vy = k => 0.04 * Math.sin(k * 0.15);
+    for (let k = 0; k < NV; k++){
+      const x = vx(k), y = vy(k), sz = k < 30 ? 1 - k / 70 : 0.57 * (1 - (k - 30) / 14), r = 0.19 * sz;
+      E.tube(3, 12, u => [x + 0.1 - 0.2 * u, y, 0], () => [r, r], 0, { alb: () => 0.85 });
+      E.surf(2, 2, (u, v) => [x + 0.06 - 0.12 * u, y + r, 0], 0);           // 디스크 면
+      const h = k < 6 ? 0.25 + k * 0.06 : k < 26 ? 0.58 * sz : Math.max(0.05, 0.4 * (1 - (k - 26) / 12));
+      E.surf(3, 6, (u, v) => [x + 0.07 - 0.12 * u - 0.12 * v, y + r + h * v, 0], 0, { two: true, alb: bone });
+      if (k > 3 && k < 31){ const w = 0.36 * sz; for (const sd of [-1, 1]) E.surf(3, 5, (u, v) => [x + 0.06 - 0.1 * u, y + 0.02 - 0.04 * v, sd * (r + w * v)], 0, { two: true, alb: bone }); }
+      if (k > 26 && k < 39){ const hh = 0.22 * (1 - (k - 27) / 14); for (const sd of [-1, 1]) E.line(6, u => [x, y - r - hh * u, sd * 0.05 * (1 - u)], 0); }
+      if (k % 7 === 3) osedax(x, y + r + h * 0.6, 0, 26);
+    }
+    // 갈비뼈: 납작하고 휘어진 뼈. 몇 개는 빠져서 엇나간 자리에 놓임
+    for (let k = 0; k < 11; k++){
+      const x0 = vx(k + 2), y0 = vy(k + 2), L = 1.75 - k * 0.07;
+      for (const sd of [-1, 1]){
+        const loose = (k * 3 + (sd > 0 ? 1 : 0)) % 5 === 2, dx = loose ? -0.25 - 0.1 * k % 3 : 0, dz = loose ? sd * 0.35 : 0;
+        E.tube(28, 6, u => [x0 - 0.35 * u + dx * u, y0 + 0.05 - 0.45 * Math.pow(u, 1.6), sd * (0.2 + L * Math.sin(u * Math.PI * 0.48)) + dz * u],
+          u => { const r = 0.055 * (1 - 0.6 * u) + 0.012; return [r * 0.55, r]; }, 0, { alb: u => 0.78 + 0.18 * Math.sin(u * 30) });
+        if ((k + (sd > 0 ? 1 : 0)) % 3 === 0) osedax(x0 - 0.2, y0 - 0.05, sd * (0.2 + L * 0.5), 18);
+      }
+    }
+    // 두개골: 뒤쪽이 높이 솟은 거대한 접시 모양 분지와 길고 납작한 주둥이뼈(비대칭)
+    E.surf(30, 26, (u, v) => {
+      const x = 2.9 + 2.0 * u, w = 1.05 * Math.sin(Math.PI * (0.18 + 0.82 * u)) * (1 - 0.35 * u), zz = (2 * v - 1);
+      return [x, 0.05 + 0.75 * Math.pow(1 - u, 3) + 0.55 * zz * zz * (1 - 0.6 * u) - 0.1 * u, zz * w + 0.12 * (1 - u)];
+    }, 0, { two: true, alb: bone });
+    E.tube(30, 6, u => { const a = (u - 0.5) * Math.PI * 1.7, x = 3.55 + 1.25 * Math.cos(a) * 0.9 - 0.45, w = 1.0; return [x + 0.6 * (1 - Math.abs(Math.sin(a))), 0.62 + 0.15 * Math.cos(a), Math.sin(a) * w + 0.1]; }, () => [0.05, 0.05], 0, { alb: () => 0.9 });
+    E.tube(30, 12, u => [4.85 + 3.4 * u, -0.05 + 0.18 * u * u, 0.05 * (1 - u)], u => [0.26 * (1 - u) + 0.04, 0.6 * (1 - u * 0.85) + 0.05], 0, { sq: 0.7, alb: u => 0.75 + 0.15 * Math.sin(u * 40) });
+    for (const sd of [-1, 1]) E.ellip(2.86, 0.05, sd * 0.16, 0.1, 0.12, 0.1, 10, 0);   // 후두과
+    for (const sd of [-1, 1]) E.tube(10, 5, u => [3.2 + 0.7 * u, 0.12 + 0.18 * Math.sin(u * Math.PI), sd * (0.95 - 0.1 * u)], () => [0.04, 0.04], 0);  // 광대활
+    // 아래턱: 두 갈래가 앞에서 하나로 붙은 긴 뼈, 앞쪽에만 원뿔 이빨. 사체에서 떨어져 비스듬히 놓임
+    const jaw = u => u < 0.4 ? null : [3.1 + 4.6 * u, -0.38 - 0.04 * u, 0.55 + 0.25 * u];
+    for (const sd of [-1, 1]) E.tube(18, 6, u => [3.0 + 2.0 * u, -0.36, 0.55 + 0.25 * (u * 0.4) + sd * 0.48 * (1 - u)], u => [0.07, 0.05], 0, { alb: () => 0.82 });
+    E.tube(26, 7, u => [5.0 + 2.8 * u, -0.38 - 0.03 * u, 0.65 + 0.15 * u], u => [0.08 * (1 - 0.5 * u), 0.07 * (1 - 0.5 * u)], 0, { alb: () => 0.85 });
+    for (let q = 0; q < 22; q++){
+      const u = q / 22, x = 5.1 + 2.5 * u, z0 = 0.65 + 0.15 * (x - 5) / 2.8;
+      for (const sd of [-1, 1]) E.tube(5, 4, w => [x + 0.02 * w, -0.32 + 0.16 * w, z0 + sd * 0.05 * (1 - 0.3 * w)], w => [0.025 * (1 - w) + 0.006, 0.025 * (1 - w) + 0.006], 0, { alb: () => 1 });
+    }
+    // 앞지느러미뼈: 부채꼴 견갑골, 위팔뼈, 아래팔뼈 두 개, 손가락뼈 마디
+    const fz = 1.35;
+    E.surf(8, 8, (u, v) => [1.9 + 0.55 * u * Math.cos((v - 0.5) * 1.4), -0.32 + 0.02 * v, fz - 0.25 + 0.55 * u * Math.sin((v - 0.5) * 1.4) * 0.7], 0, { two: true, alb: bone });
+    E.tube(8, 6, u => [2.0 + 0.35 * u, -0.34, fz + 0.3 * u], () => [0.07, 0.06], 0);
+    for (const o of [-0.06, 0.06]) E.tube(8, 5, u => [2.35 + 0.35 * u + o, -0.36, fz + 0.3 + 0.25 * u], () => [0.04, 0.035], 0);
+    for (let d = 0; d < 4; d++) for (let p = 0; p < 4; p++){ const x = 2.72 + 0.12 * p + 0.03 * d, z = fz + 0.55 + (d - 1.5) * 0.09 + 0.1 * p; E.ellip(x, -0.37, z, 0.05, 0.025, 0.025, 6, 0); }
+    // 청소부: 주변을 맴도는 단각류 떼와 꿈틀대는 먹장어 두 마리
+    for (let i = 0; i < 40; i++){ const a = t * (0.4 + (i % 5) * 0.12) + i * 2.1; E.pt(Math.cos(a) * (3 + (i * 0.7) % 4), -0.3 + Math.sin(a * 1.3) * 0.25, Math.sin(a) * 1.8, 0, 1, 0.5, 0); }
+    for (let h = 0; h < 2; h++){
+      const ph = t * 0.35 + h * 3, cx = 1.5 * Math.cos(ph) - 1 + h * 2, cz = 1.2 * Math.sin(ph);
+      E.tube(24, 6, u => [cx - 0.9 * u * Math.cos(ph + 1.57), -0.25 + 0.05 * Math.sin(u * 6), cz - 0.9 * u * Math.sin(ph + 1.57) + 0.12 * Math.sin(t * 4 + u * 9 + h)], u => [0.045 * (1 - 0.5 * u), 0.04 * (1 - 0.5 * u)], 0, { alb: () => 0.55 });
+    }
+  }
+},
+// ---------- 2단계 추가 생물 (deep_sea_creatures_38.json에서 수심대별로 고름) ----------
+// 메타는 shared/species.js, 모양은 SH.*. 여기서는 수심·위치·크기·경로·커서 반응만 정한다.
+// labelAt: 관해파리(2300m~) 구간에서는 라벨을 왼쪽(관해파리)·오른쪽(이 생물들) 열로 나눠 겹치지 않게 함
+// minVis: 탐조등 없이도 어렴풋이 보이는 최소 밝기. 불 끄기 구간(1440–1980m)의 생물은 자기 빛(발광)이 주인공.
+{
+  ...SP.viperfish, len: 0.25, mlen: 3.1, floor: 250, fine: true, fx: 0.32, minVis: 0.3, box: [-420, -200, 420, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 22, 90], [0.06, 0.09, 0.05], [0.6, 0, 1.6]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, sw.pitch * 0.6, sw.roll * 0.5, this.S, sw.x, sw.y, sw.z);
+    SH.viperfish(E, t);
+  }
+},
+{
+  ...SP.greenlandShark, len: 6.4, mlen: 3.8, floor: 1, fx: 0.62, labelAt: [0.74, 120], minVis: 0.3, box: [-620, -310, 620, 310],
+  gen(t){
+    const sw = swim(t, [W * 0.07, 14, 70], [0.03, 0.05, 0.04], [0.2, 1, 1.6]);
+    track(this, sw.x, sw.y);
+    if (GSHARK.ready){                                               // Blender 메시(m 단위). 절차적 모델 몸길이(3.7) = 메시 몸길이(4.5m)가 되게 맞춤, 움직임은 shared/greenland_shark_rig.js
+      E.pose(sw.yaw, sw.pitch * 0.5, sw.roll * 0.4, this.S * 3.7 / 4.5, sw.x, sw.y, sw.z);
+      ASCII.mesh.skinGreenland(GSHARK.M, t); ASCII.mesh.draw(GSHARK.M, MESH_HOST); return;
+    }
+    E.pose(sw.yaw, sw.pitch * 0.5, sw.roll * 0.4, this.S, sw.x, sw.y, sw.z);
+    SH.greenlandShark(E, t);                                         // 메시 로딩 전/실패 시 절차적 모델
+  }
+},
+{
+  ...SP.fanfinAngler, len: 0.15, mlen: 2.2, floor: 250, fine: true, fx: 0.72, labelAt: [0.5, 140], minVis: 0.26, box: [-220, -200, 220, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.06, 20, 80], [0.05, 0.08, 0.05], [0.8, 0, 1.2]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw * 0.6, sw.pitch * 0.4, sw.roll * 0.3, this.S, sw.x, sw.y, sw.z);
+    SH.fanfinAngler(E, t);
+  }
+},
+{
+  ...SP.krill, len: 1.0, mlen: 3.0, floor: 200, fine: true, fx: 0.2, labelAt: [0.34, -30], minVis: 0.4, box: [-300, -170, 300, 170],
+  gen(t){
+    const sw = swim(t, [W * 0.08, 18, 70], [0.04, 0.07, 0.05], [0.3, 1, 2]);
+    track(this, sw.x, sw.y);
+    E.pose(0.1 * Math.sin(t * 0.2), 0.05 * Math.sin(t * 0.17), 0, this.S, sw.x, sw.y, sw.z);
+    SH.krill(E, t);
+  }
+},
+{
+  ...SP.eagleRay, len: 1.5, mlen: 2.1, floor: 190, fx: 0.5, labelAt: [0.02, 70], minVis: 0.4, box: [-240, -130, 240, 130],
+  gen(t){
+    const sw = swim(t, [W * 0.38, 40, 350], [0.11, 0.155, 0.11], [0, 1, Math.PI / 2]);                             // 날갯짓 속도에 맞게(최대 약 50px/s) 타원을 그리며 화면을 가로질러 유영
+    track(this, sw.x, sw.y);
+    if (RAY.ready){                                                  // Blender 메시(m 단위) → px/m = S * mlen / len, 움직임은 shared/eagle_ray_rig.js
+      E.pose(sw.yaw, sw.pitch * 0.8 + 0.3, sw.roll * 1.4 + 0.2 * Math.sin(t * 0.31), this.S * this.mlen / this.len, sw.x, sw.y, sw.z);
+      const sp = swim(t - 0.8, [W * 0.38, 40, 350], [0.11, 0.155, 0.11], [0, 1, Math.PI / 2]);
+      let turn = sw.yaw - sp.yaw; turn -= Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;   // 0.8초 전 대비 방향 변화 → 꼬리가 뒤따라 휨
+      ASCII.mesh.skinEagleRay(RAY.M, t, Math.max(-0.7, Math.min(0.7, turn))); ASCII.mesh.draw(RAY.M, MESH_HOST); return;
+    }
+    E.pose(sw.yaw, sw.pitch * 0.8 + 0.3, sw.roll * 1.4 + 0.2 * Math.sin(t * 0.31), this.S, sw.x, sw.y, sw.z);   // 진행 방향을 보고, 꺾을 때 기울어짐. 살짝 위에서 내려다봄
+    SH.eagleRay(E, t);                                               // 메시 로딩 전/실패 시 절차적 모델
+  }
+},
+{
+  ...SP.loggerhead, col: [240, 150, 82], altCol: [252, 236, 196], len: 0.9, mlen: 1.9, floor: 150, fx: 0.5, labelAt: [0.02, 70], minVis: 0.75, box: [-250, -150, 250, 150],   // 200m 어둠에서도 보이게 더 밝은 주황빛 갈색
+  gen(t){
+    const sw = swim(t, [W * 0.32, 30, 300], [0.107, 0.167, 0.107], [0, 2, Math.PI / 2]);                             // 천천히(최대 약 44px/s) 타원을 그리며 순항
+    track(this, sw.x, sw.y);
+    if (TURTLE.ready){                                               // Blender 메시(m 단위). 절차적 모델 등갑(1.2) = 메시 등갑(0.94m)이 되게 맞춤, 움직임은 shared/loggerhead_rig.js
+      // 거북은 위에서 봐야 등갑·네 지느러미·머리가 읽힘 → 화면 평면(x·y)에서 헤엄치게 하고, 등이 항상 카메라를 향하도록 몸을 약 77° 굴림.
+      // 왼쪽으로 갈 때(yaw≈π)는 굴리는 방향도 반대여야 등이 보임 → cos(yaw) 부호를 따름(방향을 틀 때 잠깐 옆모습을 지나며 몸을 뒤집는 것처럼 보임)
+      const tw = swim(t, [W * 0.14, 60, 50], [0.107, 0.16, 0.08], [0, 1, 0.5]);
+      track(this, tw.x * 1.33, tw.y * 1.33);                             // 카메라 쪽으로 당겨 원근 배율이 약 1.33배(예전 2배는 너무 커서 줄임)
+      const up = 1.35 * Math.tanh(4 * Math.cos(tw.yaw));
+      E.pose(tw.yaw, tw.pitch * 0.8 + 0.1 * Math.sin(t * 0.97 - 0.9), up + tw.roll * 0.3, this.S * 1.2 / 0.94, tw.x, tw.y, tw.z + 650);
+      ASCII.mesh.skinLoggerhead(TURTLE.M, t); ASCII.mesh.draw(TURTLE.M, MESH_HOST); return;
+    }
+    E.pose(sw.yaw, sw.pitch * 0.8 + 0.1 * Math.sin(t * 0.97 - 0.9), sw.roll * 1.2 + 0.1, this.S, sw.x, sw.y, sw.z);   // 젓는 박자에 맞춰 몸이 위아래로 기움
+    SH.loggerhead(E, t);                                             // 메시 로딩 전/실패 시 절차적 모델
+  }
+},
+{
+  ...SP.sunfish, len: 1.8, mlen: 1.3, floor: 200, fine: true, fx: 0.8, labelAt: [0.54, -40], minVis: 0.4, box: [-300, -260, 300, 260],
+  gen(t){
+    const sw = swim(t, [W * 0.05, 16, 50], [0.05, 0.08, 0.06], [0.4, 1, 2]);
+    track(this, sw.x, sw.y);
+    E.pose(0.1 + 0.22 * Math.sin(t * 0.11), 0.05 * Math.sin(t * 0.17), 0.05 * Math.sin(t * 0.13), this.S, sw.x, sw.y, sw.z);
+    SH.sunfish(E, t);
+  }
+},
+{
+  ...SP.yellowfin, len: 1.5, mlen: 2.2, floor: 195, fx: 0.5, labelAt: [0.02, 90], minVis: 0.4, box: [-320, -170, 320, 170],
+  gen(t){
+    const sw = swim(t, [W * 0.38, 50, 240], [0.15, 0.12, 0.15], [0, 1, Math.PI / 2]);                                  // 쉬지 않고 타원을 그리며 유영(최대 약 70px/s)
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, sw.pitch * 0.8, sw.roll * 1.2, this.S, sw.x, sw.y, sw.z);
+    SH.yellowfin(E, t);
+  }
+},
+{
+  ...SP.hatchetfish, len: 0.08, mlen: 1.6, floor: 90, fine: true, fx: 0.26, labelAt: [0.64, 60], minVis: 0.4, box: [-220, -170, 220, 170],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 22, 100], [0.1, 0.13, 0.1], [0.4, 1, 1.6]);                                          // 거의 제자리에서 천천히 떠다님
+    track(this, sw.x, sw.y);
+    E.pose(0.12 * Math.sin(t * 0.3) + sw.yaw * 0.4, sw.pitch * 0.5, 0.06 * Math.sin(t * 0.5), this.S, sw.x, sw.y, sw.z);
+    SH.hatchetfish(E, t);
+  }
+},
+{
+  ...SP.ctenophore, len: 0.12, mlen: 2.1, floor: 90, fine: true, fx: 0.7, labelAt: [0.4, 70], minVis: 0.4, glowName: true, box: [-260, -260, 260, 260],
+  gen(t){
+    const sw = swim(t, [W * 0.08, 55, 90], [0.06, 0.1, 0.05], [0.8, 0, 1.6]);                                          // 해류에 실려 천천히 떠다님
+    track(this, sw.x, sw.y);
+    this.flash = nearCursor(this.cx, this.cy, 160) * TP;
+    const fl = 1.15 * (1 + this.flash * (0.8 + 0.5 * Math.sin(t * 12)));
+    E.pose(t * 0.22, 0.25 * Math.sin(t * 0.27) + 0.15, 0.2 * Math.sin(t * 0.19), this.S, sw.x, sw.y, sw.z);
+    SH.ctenophore(E, t, fl);
+  }
+},
+{
+  ...SP.sailfish, len: 2.2, mlen: 2.75, floor: 285, fx: 0.5, minVis: 0.4, box: [-520, -200, 520, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.4, 60, 260], [0.21, 0.15, 0.21], [0, 1, Math.PI / 2]);                                 // 타원을 그리며 화면을 가로지름(최대 약 100px/s)
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, sw.pitch * 0.8, sw.roll * 1.3, this.S, sw.x, sw.y, sw.z);
+    SH.sailfish(E, t);
+  }
+},
+{
+  ...SP.pyrosome, len: 8, mlen: 3.1, floor: 1, coarse: 1.4, fx: 0.5, labelAt: [0.04, 80], minVis: 0.4, glowName: true, box: [-1100, -330, 1100, 330],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 30, 120], [0.05, 0.07, 0.05], [0.3, 1, 2]);
+    track(this, sw.x, sw.y);
+    this.flash = nearCursor(this.cx, this.cy, 240) * TP;
+    const fl = 1.1 * (1 + this.flash * (1.5 + Math.sin(t * 9)));
+    E.pose(0.2 + 0.25 * Math.sin(t * 0.1), 0.12 * Math.sin(t * 0.17) - 0.1, 0.2 * Math.sin(t * 0.13), this.S, sw.x, sw.y, sw.z);
+    SH.pyrosome(E, t, fl);
+  }
+},
+{
+  ...SP.lanternShark, len: 0.45, mlen: 1.95, floor: 340, fine: true, fx: 0.3, labelAt: [0.62, 40], minVis: 0.38, glowName: true, box: [-330, -170, 330, 170],
+  gen(t){
+    const sw = swim(t, [W * 0.14, 25, 110], [0.07, 0.09, 0.06], [0.5, 1.3, 0.2]);
+    track(this, sw.x, sw.y);
+    this.flash = nearCursor(this.cx, this.cy, 200) * TP;
+    const fl = 1.1 * (1 + this.flash * (1.3 + Math.sin(t * 10)));
+    E.pose(sw.yaw, sw.pitch * 0.5, sw.roll * 0.5, this.S, sw.x, sw.y, sw.z);
+    SH.lanternShark(E, t, fl);
+  }
+},
+{
+  ...SP.jewelSquid, len: 0.25, mlen: 1.65, floor: 250, fine: true, fx: 0.66, labelAt: [0.18, 30], minVis: 0.38, glowName: true, box: [-300, -200, 300, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 30, 100], [0.06, 0.08, 0.07], [0.2, 1, 2]);
+    track(this, sw.x, sw.y);
+    this.flash = nearCursor(this.cx, this.cy, 200) * TP;
+    const fl = 1.1 * (1 + this.flash * (1.4 + Math.sin(t * 11)));
+    E.pose(sw.yaw * 0.6 + 0.3, sw.pitch * 0.5 + 0.15, sw.roll * 0.4, this.S, sw.x, sw.y, sw.z);
+    SH.jewelSquid(E, t, fl);
+  }
+},
+{
+  ...SP.oarfish, len: 11, mlen: 4.8, floor: 1, coarse: 1.2, fx: 0.4, minVis: 0.4, box: [-1000, -1000, 1000, 1000],
+  gen(t){
+    track(this, W * 0.03 * Math.sin(t * 0.05), 22 * Math.sin(t * 0.07));
+    E.pose(0.55 + 0.25 * Math.sin(t * 0.09), 0.8 + 0.07 * Math.sin(t * 0.3), 0.08 * Math.sin(t * 0.13), this.S, W * 0.03 * Math.sin(t * 0.05), 22 * Math.sin(t * 0.07), 0);   // 머리를 위로 세우고 떠 있음
+    SH.oarfish(E, t);
+  }
+},
+{
+  ...SP.vampireSquid, len: 0.15, mlen: 1.9, floor: 330, glowName: true, fx: 0.64, minVis: 0.4, box: [-340, -230, 340, 230],
+  gen(t){
+    const sw = swim(t, [W * 0.1, 30, 90], [0.05, 0.08, 0.06], [0.3, 1.5, 2.5]);
+    track(this, sw.x, sw.y);
+    const fl = 1.1 * (1 + 1.8 * stir * nearCursor(this.cx, this.cy, 220));         // 물을 휘저으면 번쩍
+    E.pose(0.15 + 0.35 * Math.sin(t * 0.12), 0.1 * Math.sin(t * 0.2), 0.1 * Math.sin(t * 0.15), this.S, sw.x, sw.y, sw.z);
+    SH.vampireSquid(E, t, { fl });
+  }
+},
+{
+  ...SP.gulper, len: 0.75, mlen: 3.5, floor: 300, fine: true, glowName: true, fx: 0.3, minVis: 0.16, box: [-460, -200, 460, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.18, 35, 120], [0.06, 0.09, 0.05], [1.2, 0, 0.7]);
+    track(this, sw.x, sw.y);
+    const fl = 1 + 1.6 * stir * nearCursor(this.cx, this.cy, 220);
+    E.pose(sw.yaw, sw.pitch * 0.6, sw.roll * 0.5, this.S, sw.x, sw.y, sw.z);
+    SH.gulper(E, t, { fl });
+  }
+},
+{
+  ...SP.goblinShark, len: 3, mlen: 4.1, floor: 360, fx: 0.5, labelAt: [0.72, -40], minVis: 0.3, box: [-560, -200, 560, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.14, 30, 120], [0.045, 0.08, 0.05], [0.2, 1, 1.6]);
+    track(this, sw.x, sw.y);
+    if (GOBLIN.ready){                                               // Blender 메시(m 단위). 절차적 모델 전체 길이(4.6) = 메시(2.95m)가 되게 맞춤, 움직임·새총 턱은 shared/goblin_shark_rig.js
+      E.pose(sw.yaw, sw.pitch * 0.6 + 0.12, sw.roll * 0.5 + 0.12, this.S * 4.6 / 2.95, sw.x, sw.y, sw.z);
+      ASCII.mesh.skinGoblin(GOBLIN.M, t); ASCII.mesh.draw(GOBLIN.M, MESH_HOST); return;
+    }
+    E.pose(sw.yaw, sw.pitch * 0.6 + 0.12, sw.roll * 0.5 + 0.12, this.S, sw.x, sw.y, sw.z);   // 거의 옆모습, 살짝 기울여 납작한 주둥이 폭이 보이게
+    SH.goblinShark(E, t);                                            // 메시 로딩 전/실패 시 절차적 모델
+  }
+},
+{
+  ...SP.tripodFish, len: 0.25, mlen: 2.1, floor: 230, fine: true, fx: 0.4, labelAt: [0.72, -40], minVis: 0.22, box: [-300, -260, 300, 260],
+  gen(t){
+    const dx = 20 * Math.sin(t * 0.05), dy = 6 * Math.sin(t * 0.07);
+    track(this, dx, dy);
+    E.pose(0.45 + 0.25 * Math.sin(t * 0.06), 0.28, 0.04 * Math.sin(t * 0.1), this.S, dx, dy + 0.35 * this.S, 0);   // 바닥을 짚은 삼발이 자세
+    SH.tripodFish(E, t);
+  }
+},
+{
+  ...SP.isopod, len: 0.3, mlen: 2.1, floor: 230, fine: true, fx: 0.62, labelAt: [0.72, -40], minVis: 0.22, box: [-340, -190, 340, 190],
+  gen(t){
+    const sw = swim(t, [W * 0.08, 10, 70], [0.05, 0.07, 0.06], [0.5, 1, 2]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, 0.04 * Math.sin(t * 0.8), 0.42, this.S, sw.x, sw.y, sw.z);                                    // 살짝 위에서 내려다본 각도
+    SH.isopod(E, t);
+  }
+},
+{
+  ...SP.seaCucumber, len: 0.2, mlen: 2.5, floor: 230, fine: true, fx: 0.5, labelAt: [0.72, -40], minVis: 0.22, box: [-330, -230, 330, 230],
+  gen(t){
+    const dx = W * 0.04 * Math.sin(t * 0.05), dy = 12 * Math.sin(t * 0.08);
+    track(this, dx, dy);
+    E.pose(0.35 + 0.3 * Math.sin(t * 0.07), 0.04 * Math.sin(t * 0.2), 0.16, this.S, dx, dy, 0);
+    SH.seaCucumber(E, t);
+  }
+},
+{
+  ...SP.grenadier, len: 0.5, mlen: 3, floor: 280, fine: true, fx: 0.56, labelAt: [0.72, -40], minVis: 0.3, box: [-480, -200, 480, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.16, 26, 110], [0.05, 0.08, 0.05], [0.8, 0, 1.4]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, sw.pitch * 0.6, sw.roll * 0.5, this.S, sw.x, sw.y, sw.z);
+    SH.grenadier(E, t);
+  }
+},
+{
+  ...SP.amphipod, len: 0.2, mlen: 2.1, floor: 220, fine: true, fx: 0.45, minVis: 0.28, box: [-300, -200, 300, 200],
+  gen(t){
+    const sw = swim(t, [W * 0.08, 10, 60], [0.05, 0.07, 0.06], [0.2, 1, 2]);
+    track(this, sw.x, sw.y);
+    E.pose(sw.yaw, 0.03 * Math.sin(t * 0.8), 0.12, this.S, sw.x, sw.y, sw.z);
+    SH.amphipod(E, t);
+  }
+}
+];
+
+// 좁은 화면(모바일): 생물을 수심 순서대로 좌우 번갈아(지그재그) 놓아 세로로 겹치지 않게 함. 큰 생물·관해파리는 가운데
+CREATURES.filter(c => !c.span && c.len < 3 && c.floor !== 1).sort((a, b) => a.depth - b.depth).forEach((c, i) => { c.zig = i % 2 ? 0.7 : 0.3; });
+
+const ZONES = [
+  { d: 0, name: '표층', en: 'Epipelagic' },
+  { d: 200, name: '중층', en: 'Mesopelagic' },
+  { d: 1000, name: '점심해층', en: 'Bathypelagic' },
+  { d: 4000, name: '심해저층', en: 'Abyssopelagic' },
+  { d: 6000, name: '초심해층', en: 'Hadal' }
+];
+
+// ---------- 라벨 ----------
+const items = [...CREATURES];
+for (const it of items){
+  it.el = document.createElement('div');
+  it.el.className = 'lab';
+  it.el.className = 'lab tui';
+  it.el.innerHTML = `<div class="tb"><span>+- </span><span class="tl">${esc(it.name)}</span><span> </span><span class="tf"></span><span>+</span></div><div class="tc">${it.sci ? `<i class="sci">${esc(it.sci)}</i>` : ''}<div class="tr"><span>+</span><span class="tf"></span><span>+</span></div><div class="d mono"></div><p>${esc(it.fact)}</p></div><div class="tb"><span>+</span><span class="tf"></span><span>+</span></div>`;
+  labelsEl.appendChild(it.el);
+}
+for (const z of ZONES.slice(1)){
+  z.el = document.createElement('div');
+  z.el.className = 'lab zone';
+  z.el.innerHTML = `<b>${esc(z.name)} · ${esc(z.en)}</b><div class="d mono">${fmt(z.d)} m</div>`;
+  labelsEl.appendChild(z.el);
+}
+
+// ---------- 실제 크기 비율 ----------
+let PXM = 110, MINPX = 275;
+function applyScale(){
+  PXM = W * 1.6 / 16;                                       // 향유고래(16m)가 화면 폭의 1.6배
+  MINPX = clamp(W * 0.25, 160, 290);                       // 작은 생물의 최소 크기
+  for (const cr of CREATURES){
+    const real = cr.len * PXM, px = Math.max(real, cr.floor || MINPX);
+    cr.S = px / cr.mlen; cr.enlarged = real < px;
+    if (cr.span){ cr.span = [2300, Math.round(DEPTH(PXD(2300) + 40 * PXM))]; cr.dLabel = `${fmt(cr.span[0])}–${fmt(cr.span[1])} m`; }
+    const d = cr.el.querySelector('.d');
+    d.textContent = `${cr.dLabel || fmt(cr.depth) + ' m'} · ${cr.size}${cr.enlarged ? ' · 확대' : ''}`;
+  }
+}
+
+// ---------- 화면 ----------
+let W, H, cw, ch, cols, rows, curFs = 0;
+let snow = [];
+function setGrid(fs, ratio){
+  if (fs === curFs) return;
+  curFs = fs; ch = fs; cw = fs * ratio;
+  cols = Math.ceil(W / cw); rows = Math.ceil(H / ch);
+  ctx.font = '600 ' + fs + 'px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+  ctx.textBaseline = 'top';
+}
+function resize(){
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  curFs = 0;
+  spacer.style.height = (PXD(FLOOR - 70) + TOP * PPM + H) + 'px';
+  applyScale();
+  snow = [];
+  for (let i = 0; i < 170; i++) snow.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), ch: '.', col: '150,175,200', prev: 0 });
+}
+addEventListener('resize', resize);
+resize();
+
+const SKY = { v: new Float32Array(0), c: new Int32Array(0), ch: [], key: '' };
+const SEA_RAMP = " .,-~~=+*%#@";
+const SKY_RAMP = " ..''`:-~=+*oO";
+// 글자 묶어 그리기 (공통 코어): 비슷한 색끼리 모으고, 같은 줄에서 이어지는 같은 색 칸은 한 문자열로 그림
+const { emit, drawBatch, applyFont } = ASCII.createBatcher(ctx);
+function zoneAt(d){ let z = null; for (const q of ZONES) if (d >= q.d) z = q; return z; }
+
+function waterColor(Lv, v){
+  const k = 0.3 + 0.7 * clamp(v, 0, 1);
+  return rgbI((50 + 120 * Lv) * k, (110 + 120 * Lv) * k, (170 + 80 * Lv) * k);
+}
+
+// ---------- 탐조등 / 커서 ----------
+let dnX = 0, dnY = 0, dnT = 0, tapX = 0, tapY = 0, pinScroll = 0;
+let ptrIn = false, tapPending = false, hovIt = null, hovT = 0, hovSnap = false;   // 호버(터치는 탭)한 생물의 설명 카드 상태
+const COARSE = matchMedia('(pointer:coarse)').matches;
+let torchX = -1, torchY = -1, torchUsed = false, stir = 0, lpx = 0, lpy = 0, lpt = 0;
+function onPointer(e){
+  const now = performance.now();
+  if (lpt) stir = Math.min(1, stir + Math.hypot(e.clientX - lpx, e.clientY - lpy) / Math.max(16, now - lpt) * 0.25);
+  lpx = e.clientX; lpy = e.clientY; lpt = now;
+  torchX = e.clientX; torchY = e.clientY; torchUsed = true; ptrIn = true;
+  if (e.type === 'pointerdown') dnX = e.clientX, dnY = e.clientY, dnT = now;
+}
+function onUp(e){   // 터치: 손가락을 거의 안 움직이고 짧게 뗐을 때만 '탭'. 스크롤 시작은 탭이 아님
+  if (e.pointerType === 'mouse') return;
+  if (Math.hypot(e.clientX - dnX, e.clientY - dnY) < 12 && performance.now() - dnT < 600){ tapPending = true; tapX = e.clientX; tapY = e.clientY; }
+}
+document.documentElement.addEventListener('mouseleave', () => { ptrIn = false; });
+addEventListener('pointermove', onPointer);
+addEventListener('pointerdown', onPointer);
+addEventListener('pointerup', onUp);
+const TORCH_R = 150;
+
+// ---------- 이름 글자 ----------
+for (const cr of CREATURES) cr.chars = [...cr.sci.replace(/\s/g, '')];
+const SED = [...CREATURES.map(c => c.sci).join('').replace(/\s/g, '')];
+
+// ---------- 불 끄기: 생물발광 입자 ----------
+const BLOOM_TOP = 1440, BLOOM_BOT = 1980;
+const bloomPts = [];
+{
+  const cols3 = [[90, 170, 255], [110, 220, 255], [120, 255, 200], [170, 140, 255]];
+  for (let i = 0; i < 520; i++){
+    const red = Math.random() < 0.02;
+    bloomPts.push({
+      fx: Math.random(), d: BLOOM_TOP + 60 + Math.random() * (BLOOM_BOT - BLOOM_TOP - 120),
+      ph: Math.random() * 6.28, f: 0.4 + Math.random() * 1.6, k: 1 + Math.random() * 6,
+      col: red ? [255, 70, 60] : cols3[Math.random() * cols3.length | 0], big: Math.random() < 0.08, flash: 0
+    });
+  }
+}
+
+// ---------- 스크롤 수압: 깊을수록 휠이 무거움 ----------
+let ascending = false;
+addEventListener('wheel', e => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  if (ascending) return;
+  const cam = camAt(scrollY);
+  const heavy = 1 - 0.45 * Math.pow(smooth(0, FLOOR, cam), 0.7);
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+  scrollBy(0, e.deltaY * unit * heavy);
+}, { passive: false });
+
+// ---------- 수면으로 올라가기 ----------
+const upBtn = document.getElementById('up');
+let ascStart = 0, ascFrom = 0;
+const ASC_MS = 7000;
+upBtn.addEventListener('click', () => { ascending = true; ascStart = performance.now(); ascFrom = scrollY; upBtn.classList.remove('on'); });
+
+// ---------- 소리 ----------
+const sndBtn = document.getElementById('snd');
+let actx = null, master, filt, noiseGain, echo, nextPing = 0, soundOn = false;
+let humG, padG, droneG, bloomG, nextClick = 0, nextChime = 0, nextBlip = 0;
+function tone(freq, type, g){ const o = actx.createOscillator(); o.type = type; o.frequency.value = freq; o.connect(g); o.start(); return o; }
+function startAudio(){
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  const len = actx.sampleRate * 4, buf = actx.createBuffer(1, len, actx.sampleRate), data = buf.getChannelData(0);
+  let lastv = 0;
+  for (let i = 0; i < len; i++){ lastv = (lastv + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = lastv * 3.5; }
+  const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+  filt = actx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 2000;
+  noiseGain = actx.createGain(); noiseGain.gain.value = 0.3;
+  master = actx.createGain(); master.gain.value = 0.9;
+  master.connect(actx.destination);
+  const lfo = actx.createOscillator(), lfoG = actx.createGain();
+  lfo.frequency.value = 0.11; lfoG.gain.value = 0.12; lfo.connect(lfoG).connect(noiseGain.gain); lfo.start();
+  echo = actx.createDelay(2); echo.delayTime.value = 0.55;
+  const fb = actx.createGain(); fb.gain.value = 0.42;
+  echo.connect(fb).connect(echo); echo.connect(master);
+  src.connect(filt).connect(noiseGain).connect(master);
+  src.start();
+  // 생물별 지속음
+  const mk = () => { const g = actx.createGain(); g.gain.value = 0; g.connect(master); return g; };
+  humG = mk(); tone(55, 'sine', humG); tone(82.5, 'sine', humG);                 // 아귀: 낮은 웅웅거림
+  padG = mk(); const trem = actx.createGain(); trem.connect(padG);                // 관해파리: 반짝이는 고음
+  tone(880, 'sine', trem); tone(1318.5, 'sine', trem);
+  const tl = actx.createOscillator(), tlg = actx.createGain(); tl.frequency.value = 5.5; tlg.gain.value = 0.5; tl.connect(tlg).connect(trem.gain); tl.start();
+  droneG = mk(); tone(41, 'sine', droneG); tone(61.5, 'triangle', droneG);       // 해저: 깊은 드론
+  bloomG = mk(); for (const f of [523.25, 659.25, 783.99, 1046.5]) tone(f, 'sine', bloomG); bloomG.connect(echo); // 불 끄기: 화음
+}
+function env(o, g, peak, dur, n){ g.gain.setValueAtTime(0.0001, n); g.gain.exponentialRampToValueAtTime(peak, n + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, n + dur); o.start(n); o.stop(n + dur + 0.05); }
+function ping(){
+  const o = actx.createOscillator(), g = actx.createGain(), n = actx.currentTime;
+  o.frequency.setValueAtTime(1350, n); o.frequency.exponentialRampToValueAtTime(1250, n + 1.2);
+  o.connect(g); g.connect(master); g.connect(echo); env(o, g, 0.09, 1.4, n);
+}
+function click(vol){                                                               // 향유고래 반향음
+  const n = actx.currentTime, b = actx.createBuffer(1, actx.sampleRate * 0.02, actx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.12));
+  const s = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = 2; g.gain.value = vol;
+  s.connect(bp).connect(g); g.connect(master); g.connect(echo); s.start(n);
+}
+function chime(f, vol){
+  const o = actx.createOscillator(), g = actx.createGain(), n = actx.currentTime;
+  o.frequency.value = f; o.connect(g); g.connect(master); g.connect(echo); env(o, g, vol, 0.9, n);
+}
+sndBtn.addEventListener('click', () => {
+  try {
+    if (!actx) startAudio();
+    soundOn = !soundOn;
+    if (soundOn) actx.resume();
+    master.gain.setTargetAtTime(soundOn ? 0.9 : 0, actx.currentTime, 0.2);
+    sndBtn.textContent = soundOn ? '소리 끄기' : '소리 켜기';
+    sndBtn.setAttribute('aria-pressed', soundOn);
+  } catch (e) { sndBtn.textContent = '소리 사용 불가'; }
+});
+const byName = n => CREATURES.find(c => c.name === n);
+function prox(cr){ return cr.ay == null ? 0 : clamp(1 - Math.abs(cr.ay - H / 2) / (H * 0.6), 0, 1); }
+function updateAudio(cam, t, blackout, bloom){
+  if (!actx || !soundOn) return;
+  const Ls = Math.sqrt(light(Math.max(cam, 0)));
+  const n = actx.currentTime;
+  filt.frequency.setTargetAtTime(cam < 0 ? 3200 : 90 + 2100 * Ls + (ascending ? 1500 : 0), n, 0.4);
+  noiseGain.gain.setTargetAtTime((cam < 0 ? 0.32 : 0.07 + 0.33 * Ls) * (1 - 0.85 * blackout) + (ascending ? 0.25 : 0), n, 0.4);
+  if (cam > 900 && cam < 6000 && blackout < 0.5 && t > nextPing){ ping(); nextPing = t + 7 + Math.random() * 4; }
+  const whale = prox(byName('향유고래'));
+  if (whale > 0.1 && t > nextClick){ click(0.35 * whale); nextClick = t + 0.55 + Math.random() * 0.5; }
+  const jelly = byName('심해 해파리');
+  if (jelly.flash > 0.4 && t > nextChime){ chime(1760 + Math.random() * 600, 0.06); nextChime = t + 0.25; }
+  const lant = prox(byName('샛비늘치'));
+  if (lant > 0.3 && t > nextBlip){ chime(2400 + Math.random() * 1600, 0.025 * lant); nextBlip = t + 0.4 + Math.random() * 1.2; }
+  humG.gain.setTargetAtTime(0.12 * prox(byName('심해아귀')), n, 0.5);
+  const sp = byName('관해파리').span;
+  padG.gain.setTargetAtTime(cam > sp[0] - 50 && cam < sp[1] + 50 ? 0.035 : 0, n, 0.8);
+  droneG.gain.setTargetAtTime(0.16 * smooth(9000, FLOOR - 100, cam), n, 0.8);
+  bloomG.gain.setTargetAtTime(0.02 * bloom, n, 0.8);
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const t0 = performance.now();
+let last = 0, prevT = 0;
+function frame(now){
+  requestAnimationFrame(frame);
+  if (now - last < 1000 / 30) return;
+  last = now;
+  window.__frames = (window.__frames || 0) + 1;
+  const t = reduce ? 0 : (now - t0) / 1000;
+  const dt = Math.min(Math.max(t - prevT, 0), 0.1); prevT = t;
+
+  if (ascending){
+    const p = clamp((now - ascStart) / ASC_MS, 0, 1);
+    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    scrollTo(0, ascFrom * (1 - e));
+    if (p >= 1) ascending = false;
+  }
+
+  const cam = camAt(scrollY), pxc = PXD(cam);
+  const yOf = d => H / 2 + PXD(d) - pxc;
+  const narrow = W < 600;
+  CAM = cam; HH = H;
+
+  // 수압: 깊을수록 글자가 작고 촘촘하게 눌림
+  const press = Math.pow(smooth(0, FLOOR, cam), 0.8);
+  const fsBase = narrow ? 6 : 7;
+  const fs = Math.round((fsBase - press * (narrow ? 1.5 : 2)) * 2) / 2;
+  setGrid(fs, 0.62 - 0.1 * press);
+
+  // 불 끄기 구간
+  const blackout = smooth(BLOOM_TOP, BLOOM_TOP + 50, cam) * (1 - smooth(BLOOM_BOT - 60, BLOOM_BOT, cam));
+  const bloom = smooth(BLOOM_TOP + 80, BLOOM_TOP + 200, cam) * (1 - smooth(BLOOM_BOT - 100, BLOOM_BOT - 20, cam));
+  const torchP = 1 - blackout;
+  stir *= 0.92;
+
+  const tx = torchX < 0 ? W / 2 : torchX, ty = torchY < 0 ? H * 0.55 : torchY;
+  TX = torchX; TY = torchY; TP = torchP;
+
+  const active = [];
+  for (const cr of CREATURES){
+    cr.ax = W * (narrow ? (cr.zig || 0.5) : cr.fx);
+    if (cr.span){
+      cr.ay = yOf(clamp(cam, cr.span[0] + 60, cr.span[1] - 60));
+      cr.box[1] = yOf(cr.span[0]) - cr.ay; cr.box[3] = yOf(cr.span[1]) - cr.ay;
+    } else cr.ay = yOf(cr.depth);
+    if (cr.ay + cr.box[3] < -20 || cr.ay + cr.box[1] > H + 20){ cr.flash = 0; cr.cx = cr.cy = null; continue; }
+    cr._dark = smooth(600, 1500, cr.depth);
+    cr._base = Math.max(clamp(light(cr.depth) * 1.6 + 0.75, 0, 1) * (1 - cr._dark), cr.minVis || 0, cr.depth < 1500 ? 0.3 : 0);
+    active.push(cr);
+  }
+  // 3D 렌더: 화면에 걸친 생물만 깊이 버퍼에 그림
+  const renderCr = cr => { E.cid = CREATURES.indexOf(cr); E.ax = cr.ax; E.ay = cr.ay; E.alb = 1; E.refS = cr.refS; E.cap = cr.dcap || 6; E.coarse = cr.coarse || 1; E.pli = 0; E.pln = 1 / Math.max(0.12, cr._base * (cr.gain || 1)); cr.gen(t, yOf); E.pli = 0; };
+  ensureL(LMAIN, cols * rows); clearL(LMAIN); useL(LMAIN, cols, rows, cw, ch);
+  E.dens = clamp(10 / fs, 1, 2.4) * 1.45;
+  for (const cr of active) if (!cr.fine) renderCr(cr);
+  // 작은 생물: 더 작은 글자 격자에 따로 그려서 실제에 가까운 크기로도 디테일 유지
+  const fineCrs = active.filter(c => c.fine);
+  if (MASK.length !== cols * rows) MASK = new Uint8Array(cols * rows); else MASK.fill(0);
+  let ffs = 0, fcw = 0, fcols = 0, frows = 0;
+  if (fineCrs.length){
+    ffs = Math.max(3, Math.round(fs * 0.6 * 2) / 2); fcw = ffs * (0.62 - 0.1 * press);
+    fcols = Math.ceil(W / fcw); frows = Math.ceil(H / ffs);
+    ensureL(LFINE, fcols * frows); clearL(LFINE); useL(LFINE, fcols, frows, fcw, ffs);
+    E.dens = clamp(10 / ffs, 1, 3.4) * 1.45;
+    for (const cr of fineCrs) renderCr(cr);
+    for (let q = 0; q < fcols * frows; q++) if (LFINE.CID[q] >= 0 || LFINE.GV[q] > 0.08){
+      const mi = (((q % fcols) + 0.5) * fcw / cw) | 0, mj = ((((q / fcols) | 0) + 0.5) * ffs / ch) | 0;
+      if (mi < cols && mj < rows) MASK[mj * cols + mi] = 1;
+    }
+    useL(LMAIN, cols, rows, cw, ch);
+  }
+
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  // 바다눈: 위에서 본 생물들의 학명 조각이 가라앉음 (상승 중엔 거품)
+  const darkCam = smooth(300, 1100, cam);
+  const above = CREATURES.filter(c => c.depth < cam - 30);
+  for (const p of snow){
+    const fall = t * 10 * (0.4 + p.z);
+    let sy = ((p.y + fall - scrollY * (0.25 + 0.5 * p.z)) % H + H) % H;
+    if (Math.abs(sy - p.prev) > H * 0.5){
+      const src = above.length ? above[Math.random() * above.length | 0] : CREATURES[0];
+      p.ch = src.chars[Math.random() * src.chars.length | 0];
+      const c = src.col[0] + src.col[1] + src.col[2] > 0 ? src.col : src.glowCol;
+      p.col = `${c[0] * 0.8 | 0},${c[1] * 0.8 | 0},${c[2] * 0.8 | 0}`;
+      p.x = Math.random() * W;
+    }
+    p.prev = sy;
+    const sx = p.x + Math.sin(t * 0.4 + p.z * 9) * 6;
+    if (ascending){
+      ctx.fillStyle = `rgba(190,220,240,${0.2 + 0.5 * p.z})`;
+      ctx.fillText(p.z > 0.6 ? 'o' : '°', sx, H - ((t * 400 * (0.5 + p.z) + p.y) % H));
+      continue;
+    }
+    const lit = gauss(Math.hypot(sx - tx, sy - ty), TORCH_R) * darkCam * torchP;
+    const a = ((0.06 + 0.2 * p.z) * (1 - 0.65 * darkCam) + lit * 0.5) * (1 - blackout);
+    if (a < 0.02) continue;
+    const si = (sx / cw) | 0, sj = (sy / ch) | 0;
+    if (si >= 0 && sj >= 0 && si < cols && sj < rows){ const q = sj * cols + si; if (CID[q] >= 0 || GV[q] > 0.08 || MASK[q]) continue; }
+    ctx.fillStyle = `rgba(${p.col},${a})`;
+    ctx.fillText(cam < 0 ? '.' : p.ch, sx, sy);
+  }
+
+  applyFont(fs, cw);
+  // 밤하늘과 달빛 바다
+  const yH = yOf(-130), mX = W * 0.5, mY = yOf(-240), mR = clamp(W * 0.045, 24, 52), y0 = yOf(0);
+  let count = 0;
+  const skyKey = cols + 'x' + rows + '@' + Math.round(pxc);
+  if (SKY.v.length !== cols * rows){ SKY.v = new Float32Array(cols * rows); SKY.c = new Int32Array(cols * rows); SKY.ch = new Array(cols * rows); SKY.key = ''; }
+  const skyFresh = SKY.key !== skyKey || (window.__frames % 4) === 0;
+  if (skyFresh) SKY.key = skyKey;
+  for (let j = 0; j < rows; j++){
+    const py = (j + 0.5) * ch;
+    const dc = DEPTH(pxc + py - H / 2);
+    const nearSurf = Math.abs(py - y0) < 14, nearFloor = dc > FLOOR - 70;
+    const Lv = light(dc);
+    const rowDark = smooth(300, 1100, dc);
+    const zoneRow = ZONES.some(z => z.d > 0 && Math.abs(yOf(z.d) - py) < ch / 2);
+    const tdy = py - ty;
+    for (let i = 0; i < cols; i++){
+      const px = (i + 0.5) * cw;
+      let v = 0, color = -1, chr = null;
+      const tdx = px - tx;
+      const torch = torchP > 0 && tdx > -TORCH_R * 2.2 && tdx < TORCH_R * 2.2 && tdy > -TORCH_R * 2.2 && tdy < TORCH_R * 2.2
+        ? gauss(Math.hypot(tdx, tdy), TORCH_R) * torchP : 0;
+
+      const idx = j * cols + i;
+      if (MASK[idx]) continue;
+      const cc = creatureCell(LMAIN, idx, i, j, torch);
+      if (cc){ v = cc[0]; color = cc[1]; chr = cc[2]; }
+
+      if (color < 0){
+        const waveY = nearSurf ? y0 + 5 * Math.sin(px * 0.03 + t * 1.8) + 3 * Math.sin(px * 0.071 - t * 1.1) : y0;
+        const fl = nearFloor ? FLOOR - 25 + (14 * Math.sin(px * 0.011) + 7 * Math.sin(px * 0.043)) * smooth(260, 520, Math.abs(px - W * (narrow ? 0.5 : 0.48))) : 1e9;
+        if (nearSurf && Math.abs(py - waveY) < ch * 0.6){
+          const p = Math.exp(-(((px - mX) / (W * 0.25)) ** 2));
+          v = 0.45 + 0.6 * p; color = tint([40, 70, 90], [220, 235, 245], 0.3 + 0.7 * p); chr = '~';
+        }
+        else if (py < yH && !skyFresh){ v = SKY.v[idx]; color = SKY.c[idx]; chr = SKY.ch[idx]; }
+        else if (py < yH){
+          // 하늘: 지평선 쪽이 밝은 그라데이션, 달무리, 달빛을 받는 구름, 구름 사이 별
+          const dx = px - mX, dy = py - mY, d = Math.hypot(dx, dy);
+          const cl = fbm(px * 0.0042 + t * 0.012, py * 0.017 + 3.1);
+          const cloud = smooth(0.5, 0.74, cl);
+          if (d < mR){
+            const tex = fbm(dx * 0.09 + 5, dy * 0.09 + 9);
+            v = (1.2 - 0.4 * smooth(0.45, 0.68, tex) - 0.2 * Math.pow(d / mR, 4)) * (1 - 0.2 * cloud) + 0.1 * cloud;
+            color = tint([150, 170, 190], [248, 252, 255], clamp(v - 0.3, 0, 1));
+          } else {
+            const g = clamp((py - (yH - 420)) / 420, 0, 1);
+            const halo = 0.5 * Math.exp(-(d - mR) / 16) + 0.11 * Math.exp(-(d - mR) / 90);
+            const lit = 0.12 + 1.2 * Math.exp(-d / 300);
+            const rim = (smooth(0.46, 0.53, cl) - smooth(0.57, 0.7, cl)) * lit;
+            const haze = Math.pow(g, 2.2);
+            let sv = 0.02 + 0.3 * haze + halo;
+            sv = sv * (1 - 0.35 * cloud * (1 - haze)) + cloud * 0.12 * lit + rim * 0.32;
+            const hs = hash(i, j);
+            v = sv; color = tint([20, 38, 56], [185, 212, 228], clamp(sv * 1.2, 0, 1));
+            chr = SKY_RAMP[clamp(sv / 0.9, 0, 1) * (SKY_RAMP.length - 1) | 0];
+            if (cloud < 0.15 && halo < 0.2 && hs > 0.9965){ const b = 0.35 + 0.35 * Math.sin(t * 2 + hs * 40); v = Math.max(v, b); color = 0xd2e1f0; chr = b > 0.62 ? '+' : '.'; }
+          }
+          SKY.v[idx] = v; SKY.c[idx] = color; SKY.ch[idx] = chr;
+        }
+        else if (py < waveY){
+          // 원근 바다면: 수평선에서 가까이로 갈수록 물결이 커지고, 달 아래로 반짝이는 빛의 길
+          const r = clamp((py - yH) / Math.max(1, y0 - yH), 0, 1);
+          const wz = 1 / (r + 0.05), sx = (px - mX) / (r + 0.06);
+          const w1 = Math.sin(sx * 0.03 + wz * 2.2 - t * 1.1) + 0.6 * Math.sin(sx * 0.07 - wz * 3.4 + t * 1.6) + 0.45 * Math.sin(sx * 0.16 + wz * 5.1 - t * 2.4) + 0.3 * Math.sin(sx * 0.31 - wz * 7 + t * 3);
+          const crest = smooth(0.4, 1.9, w1);
+          const path = Math.exp(-(((px - mX) / (14 + r * W * 0.2)) ** 2));
+          const glint = hash(i, j + Math.floor(t * 6)) > 0.5 ? 1 : 0.3;
+          let sv = crest * (0.07 + 0.14 * r);
+          sv += path * (0.3 + 1.3 * crest * glint);
+          sv += 0.4 * path * Math.exp(-(py - yH) / (ch * 2));   // 수평선 근처 달빛만 살짝 번짐
+          v = sv;
+          color = tint([8, 18, 28], [225, 238, 246], clamp(sv * 0.95, 0, 1));
+          chr = SEA_RAMP[clamp(sv / 1.1, 0, 1) * (SEA_RAMP.length - 1) | 0] || '.';
+        }
+        else if (dc > fl){
+          // 퇴적층: 가라앉은 학명 글자들이 쌓인 바닥
+          const top = dc - fl < 4;
+          const lit = Math.max(top ? 0.3 : 0.04, torch * 0.6);
+          v = (top ? 0.55 : 0.12 + 0.18 * hash(i, j)) * lit / 0.6;
+          const g = Math.min(1, lit / 0.6);
+          color = rgbI((top ? 140 : 95) * g, (top ? 135 : 90) * g, (top ? 125 : 84) * g);
+          chr = SED[(i * 7 + j * 13) % SED.length];
+        }
+        else if (zoneRow && (i % 3 === 0) && blackout < 0.5){ v = 0.22; color = 0x465f73; }
+        else if (blackout < 0.99){
+          let w = 0, mw = 0;
+          if (Lv > 0.004){
+            const ray = Math.pow(0.5 + 0.5 * Math.sin(px * 0.017 + py * 0.006 + Math.sin(px * 0.004 + t * 0.2) * 2 - t * 0.25), 10);
+            const amb = hash(i, j + Math.floor(t * 3)) < Lv * 0.45 ? 0.35 : 0;
+            w = (ray * 0.13 + amb * 0.45) * Lv;
+            // 달빛 기둥: 달 아래로 부채꼴로 퍼지며 물속으로 스며든다(깊어질수록 넓고 옅게)
+            const dd = Math.max(0, py - y0), cone = Math.exp(-(((px - mX) / (W * 0.2 + dd * 0.5)) ** 2));
+            if (cone > 0.03){
+              const shaft = Math.pow(0.5 + 0.5 * Math.sin((px - mX) * 0.022 / (1 + dd / 700) + Math.sin(px * 0.005 + t * 0.2) * 1.4 - t * 0.12), 4);
+              const fall = Math.pow(Lv, 0.55) * (0.55 + 0.45 * Math.exp(-dd / 220));
+              if (hash(i + 3, j) < 0.45 + 0.55 * cone){ mw = 0.35 * cone * (0.45 + 0.85 * shaft) * fall * (0.85 + 0.4 * hash(i, j + Math.floor(t * 2))); w = Math.max(w, mw); }
+            }
+          }
+          if (torch > 0.05 && rowDark > 0){
+            const p = hash(i, j + Math.floor(t * 1.5));
+            if (p < 0.05 * torch) w = Math.max(w, (0.15 + 0.3 * torch) * rowDark);
+          }
+          v = w;
+          if (v > 0.06) color = waterColor(Math.max(Lv, torch * rowDark * 0.5, Math.min(1, w * 0.9)), v);
+          if (mw > 0 && mw >= w) color = tint([70, 82, 96], [242, 246, 250], clamp(mw * 1.1, 0, 1));   // 달빛은 흰색
+        }
+      }
+
+      if (color < 0 || v < 0.06 || chr === '') continue;
+      let k = clamp(v / 1.15, 0, 1) * (RAMP.length - 1) | 0;
+      if (k === 0) k = 1;
+      emit(i, j, i * cw, j * ch, color, chr || RAMP[k]);
+      count++;
+    }
+  }
+
+  if (fineCrs.length){
+    drawBatch(); applyFont(ffs, fcw);
+    for (let j = 0; j < frows; j++){
+      const py = (j + 0.5) * ffs;
+      for (let i = 0; i < fcols; i++){
+        const q = j * fcols + i;
+        if (LFINE.CID[q] < 0 && LFINE.GV[q] <= 0.08) continue;
+        const px = (i + 0.5) * fcw;
+        const torch = torchP > 0 ? gauss(Math.hypot(px - tx, py - ty), TORCH_R) * torchP : 0;
+        const cc = creatureCell(LFINE, q, i, j, torch);
+        if (!cc || cc[0] < 0.06) continue;
+        let k = clamp(cc[0] / 1.15, 0, 1) * (RAMP.length - 1) | 0; if (k === 0) k = 1;
+        emit(i, j, i * fcw, j * ffs, cc[1], cc[2] || RAMP[k]);
+        count++;
+      }
+    }
+    drawBatch(); applyFont(fs, cw);
+  }
+  drawBatch();
+
+  // 불 끄기: 어둠 속에서 피어나는 생물발광. 커서로 물을 휘저으면 번쩍임
+  if (bloom > 0.01){
+    const big = ctx.font;
+    for (const b of bloomPts){
+      const sy = yOf(b.d), sx = b.fx * W + Math.sin(t * 0.3 + b.ph) * 8;
+      if (sy < -10 || sy > H + 10) continue;
+      // 생물이 그려진 칸 위로는 안 그림(반짝이는 생물 뒤 배경으로 보이게)
+      { const oi = sx / cw | 0, oj = sy / ch | 0, oq = oj * cols + oi;
+        if (oi >= 0 && oj >= 0 && oi < cols && oj < rows && (LMAIN.CID[oq] >= 0 || LMAIN.GID[oq] >= 0)) continue;
+        if (fineCrs.length){ const fi = sx / fcw | 0, fj = sy / ffs | 0, fq = fj * fcols + fi; if (fi >= 0 && fj >= 0 && fi < fcols && fj < frows && (LFINE.CID[fq] >= 0 || LFINE.GID[fq] >= 0)) continue; } }
+      const near = torchX < 0 ? 0 : gauss(Math.hypot(sx - torchX, sy - torchY), 110);
+      b.flash = Math.max(b.flash * 0.9, near * stir * 1.5);
+      const tw = Math.pow(Math.max(0, Math.sin(t * b.f + b.ph)), b.k);
+      const a = clamp(bloom * (0.12 + 0.88 * tw) + b.flash, 0, 1.3);
+      if (a < 0.06) continue;
+      const k = 0.35 + 0.65 * Math.min(a, 1), w = smooth(0.8, 1.3, a);
+      ctx.fillStyle = `rgb(${(b.col[0] + (255 - b.col[0]) * w) * k | 0},${(b.col[1] + (255 - b.col[1]) * w) * k | 0},${(b.col[2] + (255 - b.col[2]) * w) * k | 0})`;
+      ctx.fillText(a > 0.9 ? (b.big ? '@' : '*') : a > 0.5 ? '+' : a > 0.25 ? ':' : '.', sx, sy);
+      count++;
+    }
+  }
+
+  // 생물 설명 카드: 커서를 생물 가까이(반경 60px) 대면 그 생물이 살짝 밝아지고 카드가 화면 하단 가운데에 뜬다(터치는 탭). 화면에 그려진 글자 칸으로 판정, 가까운 칸부터
+  const RINGS = [[0, 1], [8, 8], [16, 8], [28, 8], [44, 8], [60, 8]];
+  const pick = (x, y) => {
+    for (const [r, n] of RINGS){
+      for (let k = 0; k < n; k++){
+        const a = k / n * 6.2832, X = x + r * Math.cos(a), Y = y + r * Math.sin(a);
+        if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+        if (fineCrs.length){
+          const i = X / fcw | 0, j = Y / ffs | 0, q = j * fcols + i;
+          if (i < fcols && j < frows && creatureCell(LFINE, q, i, j, torchP)) return LFINE.CID[q] >= 0 ? LFINE.CID[q] : LFINE.GID[q];
+        }
+        const i = X / cw | 0, j = Y / ch | 0, q = j * cols + i;
+        if (i < cols && j < rows && creatureCell(LMAIN, q, i, j, torchP)) return LMAIN.CID[q] >= 0 ? LMAIN.CID[q] : LMAIN.GID[q];
+      }
+    }
+    return -1;
+  };
+  {
+    const nowMs = performance.now();
+    if (!COARSE){
+      if (ptrIn && torchX >= 0 && !ascending){
+        const hit = pick(torchX, torchY);
+        if (hit >= 0){ hovIt = items[hit]; hovT = nowMs; } else if (nowMs - hovT > 400) hovIt = null;
+      } else hovIt = null;
+    } else {
+      if (tapPending){   // 생물을 탭하면 카드·밝기 고정. 카드 바깥을 탭하면 해제. 카드 안을 탭하면 그대로 둠
+        tapPending = false;
+        const cw2 = 288, ch2 = hovIt ? hovIt.el.offsetHeight || 150 : 0, cx2 = Math.max(12, (W - cw2) / 2), cy2 = H - ch2 - 56;
+        if (!(hovIt && tapX >= cx2 && tapX <= cx2 + cw2 && tapY >= cy2 && tapY <= cy2 + ch2)){
+          const hit = pick(tapX, tapY); hovIt = hit >= 0 ? items[hit] : null; pinScroll = scrollY;
+        }
+      }
+      if (ascending || (hovIt && Math.abs(scrollY - pinScroll) > H * 0.9)) hovIt = null;   // 멀리 스크롤하면 해제
+    }
+    for (const it of items){ it._hl = it === hovIt; it.el.style.opacity = it === hovIt ? 1 : 0; }
+    if (hovIt){
+      const w = 288, h = hovIt.el.offsetHeight || 150;
+      hovIt.el.style.transform = `translate(${Math.max(12, (W - w) / 2) | 0}px,${(H - h - 56) | 0}px)`;
+    }
+  }
+  for (const z of ZONES.slice(1)){
+    const y = yOf(z.d);
+    z.el.style.transform = `translate(${(W - 22 - z.el.offsetWidth) | 0}px,${(y - 44) | 0}px)`;
+    z.el.style.opacity = y > 60 && y < H - 10 && blackout < 0.5 ? 1 : 0;
+  }
+
+  const d = Math.max(0, cam);
+  depthEl.textContent = fmt(d) + ' m';
+  const z = zoneAt(cam);
+  zoneEl.textContent = cam < 0 ? '수면 위' : `${z.name} · ${z.en}`;
+  const env = ASCII.ocean(d);
+  pressEl.textContent = `수압 약 ${fmt(env.atm)}기압 · 수온 ${env.temp.toFixed(1)}°C · 남은 빛 ${ASCII.fmtLight(env.light)}`;
+  lettersEl.textContent = `letters ${fmt(count)} · ${fs}px`;
+  const coarse = matchMedia('(pointer:coarse)').matches;
+  let hint = '';
+  if (ascending) hint = '';
+  else if (scrollY < 40) hint = '스크롤해서 내려가기 ↓';
+  else if (blackout > 0.5) hint = bloom > 0.5 ? (coarse ? '조명 꺼짐 · 화면을 문질러 물을 흔들어 보세요' : '조명 꺼짐 · 마우스로 물을 휘저어 보세요') : '조명 꺼짐';
+  else if (cam > 800 && cam < 1440 && !torchUsed) hint = coarse ? '화면을 눌러 어둠을 비춰 보세요' : '마우스로 어둠을 비춰 보세요';
+  if (hint) hintEl.textContent = hint;
+  hintEl.style.opacity = hint ? 1 : 0;
+  upBtn.classList.toggle('on', !ascending && cam > FLOOR - 400);
+  updateAudio(cam, t, blackout, bloom);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

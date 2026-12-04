@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII Submersible</title>
+<style>
+/* VOICE: 잠수정 창 너머로 조용히 가라앉는 시간
+   IDEA: 글자 밀도 = 빛. 전조등이 닿는 곳만 세계가 글자로 드러난다
+   PICTURE: 1인칭 시야 전체가 캔버스, 거리 안개와 스쳐 가는 바다눈으로 공간감
+   COLOUR and TYPE: 수면 근처 청록 → 검정, 전조등은 따뜻한 흰빛, 발광은 청록. 모노스페이스 + Pretendard
+   LAYOUT: 풀스크린, 우상단 계기, 스캔된 생물 옆 라벨 */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000;color:#cfd8e0;font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+html,body{overflow:hidden;height:100%;overscroll-behavior:none;touch-action:none}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#hud{position:fixed;top:18px;right:22px;text-align:right;pointer-events:none;z-index:3}
+#depth{font-size:clamp(26px,4vw,40px);font-weight:600;color:#fff;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sub{font-size:12px;color:#7d93a5;margin-top:4px;white-space:nowrap}
+#hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-size:13px;color:#9fb3c4;pointer-events:none;z-index:3;transition:opacity .5s;white-space:nowrap}
+#frame{position:fixed;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 160px 60px #000}
+</style>
+<div id="frame"></div>
+<div id="hud">
+  <div id="depth" class="mono">0 m</div>
+  <div id="sub" class="mono"></div>
+</div>
+<div id="hint">스크롤해서 하강 · 마우스로 둘러보기</div>
+
+<style>
+.lab{position:fixed;left:0;top:0;width:250px;opacity:0;transition:opacity .5s;pointer-events:none;z-index:2;text-shadow:0 0 6px #000,0 0 12px #000}
+.lab b{display:block;font-size:16px;color:#fff;font-weight:600}
+.lab i{display:block;font-size:13px;color:#8fa3b3}
+.lab .d{font-size:12px;color:#7fd8ff}
+.lab p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#aab8c4}
+</style>
+<div id="labels"></div>
+<style>
+#prog{position:fixed;right:22px;top:140px;bottom:40px;width:2px;background:rgba(160,185,205,.14);z-index:3;pointer-events:none}
+#prog .fill{position:absolute;left:0;top:0;width:100%;background:rgba(200,225,240,.75)}
+#prog .dot{position:absolute;left:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#7fd8ff;opacity:.55}
+#prog .now{position:absolute;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff}
+</style>
+<div id="prog"><div class="fill"></div><div class="now"></div></div>
+
+<script src="../shared/core.js"></script>
+<script src="../shared/engine.js"></script>
+<script src="../shared/mesh.js"></script>
+<script src="../shared/species.js"></script>
+<script>
+{
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const depthEl = document.getElementById('depth'), subEl = document.getElementById('sub'), hintEl = document.getElementById('hint');
+const labelsEl = document.getElementById('labels'), prog = document.getElementById('prog'), progFill = prog.querySelector('.fill'), progNow = prog.querySelector('.now');
+
+const MAXD = 1249.6;                  // 해파리 구간에서 멈춤
+// 스크롤 → 수심: 생물이 있는 수심대에서는 스크롤 1m가 길어져 천천히 지나감
+const STOPS = [];                     // 생물 수심(아래 CREATURES에서 채움)
+// 생물 가까이에서는 같은 스크롤로도 내려가는 거리가 짧아짐: 넓게 완만히(±12m) + 생물 바로 앞(±2.5m)에서 크게 감속 → 딱 맞춰 서기 쉬움
+const pxPerM = d => 4 + Math.min(46, STOPS.reduce((a, c) => a + 46 * Math.exp(-(((d - c) / 12) ** 2)), 0)) + STOPS.reduce((a, c) => a + 260 * Math.exp(-(((d - c) / 2.5) ** 2)), 0);
+
+const { RAMP, clamp, smooth, hash, gauss, fmt, vnoise, c255, rgbI, tint, shade, glowColor, light, esc } = ASCII;
+
+// ---------- 글자 묶어 그리기 (공통 코어) ----------
+const { emit, drawBatch, applyFont } = ASCII.createBatcher(ctx);
+
+// ---------- 화면 ----------
+let W, H, FS, CW, CH, COLS, ROWS, F, ZB, LV, CID, MAT, GV, GID;
+function resize(){
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  FS = W < 600 ? 6 : 7; CH = FS; CW = FS * 0.6;
+  COLS = Math.ceil(W / CW); ROWS = Math.ceil(H / CH);
+  const n = COLS * ROWS;
+  ZB = new Float32Array(n); LV = new Float32Array(n); CID = new Int16Array(n); MAT = new Uint8Array(n); GV = new Float32Array(n); GID = new Int16Array(n);
+  F = H * 0.95;                                     // 초점 거리(px): 세로 시야각 약 55도
+}
+addEventListener('resize', resize);
+resize();
+
+// ---------- 카메라 ----------
+const CAM = { x: 0, y: -3, z: 0, yaw: 0, pitch: 0, r: [1, 0, 0], u: [0, 1, 0], f: [0, 0, 1], d: 3 };
+function camBasis(){
+  const cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw), cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+  CAM.f = [sy * cp, sp, cy * cp]; CAM.r = [cy, 0, -sy]; CAM.u = [-sy * sp, cp, -cy * sp];
+}
+const HEAD_RANGE = 28;                 // 전조등이 닿는 거리(m)
+
+// ---------- 3D 그리기: 월드 좌표(m) + 자유 카메라. 곡면/관/선 샘플링은 공통 엔진(shared/engine.js) ----------
+const E = ASCII.createEngine({
+  m: [1,0,0,0,1,0,0,0,1], s: 1, px: 0, py: 0, pz: 0, cid: 0, alb: 1, pxu: 100, amb: 0,
+  pose(yaw, pitch, roll, s, x, y, z){
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+    const a = [cp, -sp, 0, sp, cp, 0, 0, 0, 1];
+    const b = [a[0], a[1] * cr + a[2] * sr, -a[1] * sr + a[2] * cr, a[3], a[4] * cr + a[5] * sr, -a[4] * sr + a[5] * cr, a[6], a[7] * cr + a[8] * sr, -a[7] * sr + a[8] * cr];
+    this.m = [cy * b[0] + sy * b[6], cy * b[1] + sy * b[7], cy * b[2] + sy * b[8], b[3], b[4], b[5], -sy * b[0] + cy * b[6], -sy * b[1] + cy * b[7], -sy * b[2] + cy * b[8]];
+    this.s = s; this.px = x; this.py = y; this.pz = z;
+    // 화면에서 모델 1단위가 몇 px인지: 표본 간격을 정하는 데 씀
+    const dx = x - CAM.x, dy = y - CAM.y, dz = z - CAM.z;
+    const zc = dx * CAM.f[0] + dy * CAM.f[1] + dz * CAM.f[2];
+    this.pxu = F * s / Math.max(0.6, zc - s * 2);
+    this.amb = light(-y) * 0.55;
+  },
+  pt(x, y, z, nx, ny, nz, mat, em = 1, two = false){
+    const m = this.m, s = this.s;
+    const wx = (m[0] * x + m[1] * y + m[2] * z) * s + this.px, wy = (m[3] * x + m[4] * y + m[5] * z) * s + this.py, wz = (m[6] * x + m[7] * y + m[8] * z) * s + this.pz;
+    const dx = wx - CAM.x, dy = wy - CAM.y, dz = wz - CAM.z;
+    const zc = dx * CAM.f[0] + dy * CAM.f[1] + dz * CAM.f[2];
+    if (zc < 0.15) return;
+    const xc = dx * CAM.r[0] + dy * CAM.r[1] + dz * CAM.r[2], yc = dx * CAM.u[0] + dy * CAM.u[1] + dz * CAM.u[2];
+    const sx = W / 2 + F * xc / zc, sy = H / 2 - F * yc / zc;
+    const i = (sx / CW) | 0, j = (sy / CH) | 0;
+    if (i < 0 || j < 0 || i >= COLS || j >= ROWS) return;
+    const q = j * COLS + i;
+    let NX = m[0] * nx + m[1] * ny + m[2] * nz, NY = m[3] * nx + m[4] * ny + m[5] * nz, NZ = m[6] * nx + m[7] * ny + m[8] * nz;
+    const nl = Math.hypot(NX, NY, NZ) || 1; NX /= nl; NY /= nl; NZ /= nl;
+    const dist = Math.hypot(dx, dy, dz), vx = -dx / dist, vy = -dy / dist, vz = -dz / dist;   // 점에서 카메라 쪽
+    let ndv = NX * vx + NY * vy + NZ * vz;
+    if (two && ndv < 0){ NX = -NX; NY = -NY; NZ = -NZ; ndv = -ndv; }
+    const fog = Math.exp(-dist / (28 + 30 * light(-wy)));
+    if (mat === 1){
+      const g = em * (0.55 + 0.75 * (1 - Math.abs(ndv))) * Math.exp(-dist / 60);
+      if (g > GV[q]){ GV[q] = g; GID[q] = this.cid; }
+      return;
+    }
+    if (-zc <= ZB[q]) return;
+    ZB[q] = -zc; CID[q] = this.cid; MAT[q] = mat;
+    // 달빛(위에서) + 잠수정 전조등(카메라에서 시선 방향으로 퍼지는 원뿔)
+    const key = Math.max(0, NY * 0.85 + 0.3) * this.amb;
+    const cone = 0.25 + 0.75 * smooth(0.6, 0.94, zc / dist), att = 1 / (1 + (dist / HEAD_RANGE) ** 2);
+    const head = (0.15 + Math.max(0, ndv)) * cone * att * 1.25;
+    const rim = Math.pow(1 - Math.abs(ndv), 3) * 0.3 * (cone * att + this.amb);
+    LV[q] = (key + head + rim) * this.alb * fog;
+  },
+  step(){ return Math.sqrt(CW * CH) * 1.2 / this.pxu; }
+}, { surf: 600, tubeU: 700, tubeV: 300, line: 500 });
+function headingOf(P, t){ return ASCII.heading(P, t, 0.4, 0.5); }
+
+// ---------- Blender 메시 (공통 shared/mesh.js): 읽기 → 척추 뼈로 휘게 하기 → 삼각형을 글자 칸에 채우기 ----------
+const WHALE = { ready: false, M: null };
+const BONE_X = ASCII.WHALE_BONE_X;                           // 뼈 시작점(머리 → 꼬리)
+// 메시 데이터는 shared/whale_mesh.js(Blender에서 내보낸 GLB를 압축한 것)에서 읽음
+ASCII.mesh.load('../shared/whale_mesh.js', 'WHALE_MESH', M => { WHALE.M = M; WHALE.ready = true; });
+
+// 1인칭용 호스트: 월드 좌표 + 자유 카메라 + 잠수정 전조등 조명
+let meshLV = 0;
+const MESH_HOST = {
+  get cols(){ return COLS; }, get rows(){ return ROWS; }, cull: 1,
+  project(M){
+    const m = E.m, sc = E.s, n = M.n, P = M.DP;
+    for (let i = 0; i < n; i++){
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+      const wx = (m[0] * x + m[1] * y + m[2] * z) * sc + E.px, wy = (m[3] * x + m[4] * y + m[5] * z) * sc + E.py, wz = (m[6] * x + m[7] * y + m[8] * z) * sc + E.pz;
+      const dx = wx - CAM.x, dy = wy - CAM.y, dz = wz - CAM.z;
+      const zc = dx * CAM.f[0] + dy * CAM.f[1] + dz * CAM.f[2];
+      M.ZD[i] = -zc; M.WX[i] = wx; M.WY[i] = wy; M.WZ[i] = wz;
+      if (zc > 0.15){ M.OK[i] = 1; M.SX[i] = (W / 2 + F * (dx * CAM.r[0] + dy * CAM.r[1] + dz * CAM.r[2]) / zc) / CW; M.SY[i] = (H / 2 - F * (dx * CAM.u[0] + dy * CAM.u[1] + dz * CAM.u[2]) / zc) / CH; }
+      else M.OK[i] = 0;
+    }
+  },
+  tri(M, a, b, c){                                            // 면 단위 조명: 무게중심에서 계산
+    const m = E.m, Nn = M.DN, amb = E.amb;
+    const gx = (M.WX[a] + M.WX[b] + M.WX[c]) / 3, gy = (M.WY[a] + M.WY[b] + M.WY[c]) / 3, gz = (M.WZ[a] + M.WZ[b] + M.WZ[c]) / 3;
+    let nx = Nn[a * 3] + Nn[b * 3] + Nn[c * 3], ny = Nn[a * 3 + 1] + Nn[b * 3 + 1] + Nn[c * 3 + 1], nz = Nn[a * 3 + 2] + Nn[b * 3 + 2] + Nn[c * 3 + 2];
+    let NX = m[0] * nx + m[1] * ny + m[2] * nz, NY = m[3] * nx + m[4] * ny + m[5] * nz, NZ = m[6] * nx + m[7] * ny + m[8] * nz;
+    const nl = Math.hypot(NX, NY, NZ) || 1; NX /= nl; NY /= nl; NZ /= nl;
+    const vx = CAM.x - gx, vy = CAM.y - gy, vz = CAM.z - gz, dist = Math.hypot(vx, vy, vz);
+    const ndv = (NX * vx + NY * vy + NZ * vz) / dist;
+    const zcg = -(vx * CAM.f[0] + vy * CAM.f[1] + vz * CAM.f[2]);
+    const cone = 0.25 + 0.75 * smooth(0.6, 0.94, zcg / dist), att = 1 / (1 + (dist / HEAD_RANGE) ** 2);
+    const fog = Math.exp(-dist / (28 + 30 * light(-gy)));
+    const alb = 0.82 + 0.18 * Math.sin(gx * 9 + gz * 3) * Math.sin(gy * 7);
+    meshLV = (Math.max(0, NY * 0.85 + 0.3) * amb + (0.15 + Math.max(0, ndv)) * cone * att * 1.25 + Math.pow(1 - Math.abs(ndv), 3) * 0.3 * (cone * att + amb)) * alb * fog;
+  },
+  put(q, zz){ if (zz <= ZB[q]) return; ZB[q] = zz; CID[q] = E.cid; MAT[q] = 0; LV[q] = meshLV; }
+};
+
+// ---------- 생물 (실제 크기, 단위: m) ----------
+// 이름·설명·색은 shared/species.js, 모양은 ASCII.SHAPES. 여기서는 경로·크기·조명 반응만 정한다.
+const SP = ASCII.SPECIES, SH = ASCII.SHAPES;
+const CREATURES = [
+{
+  ...SP.sardine, noName: true, range: 9,
+  center(t){ return [0.4 * Math.sin(t * 0.1), -140 + 0.3 * Math.sin(t * 0.13), 5.5]; },
+  gen(t){
+    const [cx, cy, cz] = this.center(t), s = 0.2 / 1.1;
+    for (let i = 0; i < 90; i++){
+      const a = i * 2.39996 + t * 0.5 * (1 + (i % 3) * 0.08), R = 1.1 + (i * 0.37 % 1) * 1.3, h = ((i * 0.618) % 1 - 0.5) * 1.6 + 0.12 * Math.sin(t + i);
+      const x = cx + R * Math.cos(a), y = cy + h, z = cz + R * Math.sin(a);
+      const yaw = Math.atan2(-Math.cos(a), -Math.sin(a)), wig = 0.2 * Math.sin(t * 12 + i);
+      E.pose(yaw, 0.1 * Math.sin(a), 0.3 * Math.cos(a), s, x, y, z);
+      SH.sardine(E, wig, u => u < 0.25 ? 1.05 : 0.8);
+    }
+  }
+},
+{
+  ...SP.squid, range: 22, aimR: 16,
+  path(t){ return [3 * Math.sin(t * 0.08), -719.6 + 0.6 * Math.sin(t * 0.11), 3.4 + 0.6 * Math.sin(t * 0.06)]; },
+  center(t){ return this.path(t + 0.35 * Math.sin(t * 1.3)); },
+  gen(t){
+    // 몸통 끝을 앞으로 하고 수축할 때마다 튀어나감. 몸통 약 2m, 긴 촉수 두 가닥까지 약 12m
+    const tt = t + 0.35 * Math.sin(t * 1.3), h = headingOf(u => this.path(u), tt), [x, y, z] = h.p;
+    const jet = 0.5 - 0.5 * Math.cos(t * 1.3);
+    E.pose(h.yaw, h.pitch, h.roll, 0.87, x, y, z);
+    SH.squid(E, t, jet, { mode: 'real', eyeAlb: () => 1.3 });
+  }
+},
+{
+  ...SP.whale, range: 30, aimR: 16,
+  path(t){ return [9 * Math.sin(t * 0.05), -979 + 1.2 * Math.sin(t * 0.08), 8.5 + 1.5 * Math.sin(t * 0.07 + 1)]; },
+  center(t){ return this.path(t); },
+  gen(t){
+    const h = headingOf(u => this.path(u), t), [x, y, z] = h.p, s = 16 / 13;
+    if (WHALE.ready){                                                 // Blender에서 만든 메시(실제 크기 m 단위)
+      E.pose(h.yaw, h.pitch * 0.6, h.roll * 0.5, 1, x, y, z);
+      ASCII.mesh.skinSpine(WHALE.M, BONE_X, SH.whaleBend(t)); ASCII.mesh.draw(WHALE.M, MESH_HOST); return;
+    }
+    E.pose(h.yaw, h.pitch * 0.6, h.roll * 0.5, s, x, y, z);
+    SH.whale(E, t, { eyes: true });
+  }
+},
+{
+  ...SP.jelly, range: 4,
+  center(t){ const c = SH.jellyPulse(t); return [0.2 * Math.sin(t * 0.09), -1250.0 + 0.06 * Math.sin(t * 0.13) + 0.03 * c, 0.85 + 0.15 * Math.sin(t * 0.07)]; },
+  gen(t){
+    const [x, y, z] = this.center(t);
+    const near = this.near || 0, fl = 1.2 * (1 + near * (1 + Math.sin(t * 15)));
+    E.pose(t * 0.18, 0.25 * Math.sin(t * 0.3), 0.15 * Math.sin(t * 0.23), 0.1, x, y, z);
+    SH.jelly(E, t, fl);
+  }
+}
+];
+
+// ---------- 메인 사이트에 있는 1,250m 이내 생물을 잠수정에도: 실제 크기(m)로, 카메라 앞 dist m에서 천천히 돎 ----------
+// s = 모델 1단위가 몇 m인지(len/mlen). A·w·ph = 경로 진폭(m)·주파수·위상. pose(sw,t) = 메인 사이트와 같은 자세 식(sw = 진행 방향에서 나온 yaw/pitch/roll).
+function addSp(key, o){
+  const S = SP[key];
+  CREATURES.push({
+    ...S, sd: o.sd, range: Math.max(1.3, o.dist * 2.6), win: o.win || (o.dist < 1.5 ? 15 : 22),
+    path(t){
+      const A = o.A, w = o.w, ph = o.ph || [0, 1, 1.6];
+      return [A[0] * Math.sin(w[0] * t + ph[0]), -o.sd + A[1] * Math.sin(w[1] * t + ph[1]), o.dist + A[2] * Math.sin(w[2] * t + ph[2])];
+    },
+    center(t){ return this.path(t); },
+    gen(t){
+      const sw = headingOf(u => this.path(u), t), [x, y, z] = sw.p, [yaw, pitch, roll] = o.pose(sw, t);
+      const near = this.near || 0, fl = 1.2 * (1 + near * (1 + Math.sin(t * 13)));
+      E.pose(yaw, pitch, roll, o.s, x, y, z);
+      o.shape(t, fl);
+    }
+  });
+}
+const sn = Math.sin;
+addSp('seaAngel',    { sd: 12,  s: 0.02,   dist: 0.7, A: [0.05, 0.04, 0.03], w: [0.09, 0.12, 0.07], ph: [0.6, 1, 1.8], pose: (w, t) => [w.yaw * 0.5 + 0.55, w.pitch * 0.6 + 0.4, w.roll * 0.8], shape: t => SH.seaAngel(E, t) });
+addSp('seahorse',    { sd: 38,  s: 0.05,   dist: 0.7,  A: [0.08, 0.08, 0.05],   w: [0.05, 0.09, 0.06], ph: [0.2, 1, 1.8], pose: (w, t) => [0.35 * sn(t * 0.12) + 0.2, 0.05 * sn(t * 0.3), 0.08 * sn(t * 0.2)], shape: t => SH.seahorse(E, t) });
+addSp('moonJelly',   { sd: 62,  s: 0.0833, dist: 0.6,  A: [0.1, 0.08, 0.08],  w: [0.05, 0.08, 0.06], ph: [0, 1, 1.6],   pose: (w, t) => [t * 0.1, 0.55 + 0.1 * sn(t * 0.25), 0.12 * sn(t * 0.21)], shape: t => SH.moonJelly(E, t) });
+addSp('krill',       { sd: 86,  s: 0.333,  dist: 3,    A: [0.6, 0.3, 0.5],    w: [0.04, 0.07, 0.05], ph: [0.3, 1, 2],   pose: (w, t) => [0.1 * sn(t * 0.2), 0.05 * sn(t * 0.17), 0], shape: t => SH.krill(E, t) });
+addSp('lionfish',    { sd: 190,  s: 0.15,   dist: 0.6,  A: [0.15, 0.08, 0.1],  w: [0.05, 0.08, 0.05], ph: [0.4, 1, 1.6], pose: (w, t) => [0.3 * sn(t * 0.1) + 0.6, 0.05 * sn(t * 0.2), 0.25 + w.roll * 0.5], shape: t => SH.lionfish(E, t) });
+addSp('cuttlefish',  { sd: 225,  s: 0.087,  dist: 0.55,  A: [0.18, 0.08, 0.1],   w: [0.06, 0.1, 0.05],  pose: (w, t) => [w.yaw * 0.6 + 0.2, 0.1 + w.pitch * 0.3, 1.1 + w.roll * 0.3], shape: t => SH.cuttlefish(E, t) });
+addSp('sunfish',     { sd: 260,  s: 1.385,  dist: 5,    A: [1.0, 0.4, 0.8],    w: [0.05, 0.08, 0.06], ph: [0.4, 1, 2],   pose: (w, t) => [0.1 + 0.22 * sn(t * 0.11), 0.05 * sn(t * 0.17), 0.05 * sn(t * 0.13)], shape: t => SH.sunfish(E, t) });
+addSp('pufferfish',  { sd: 295, s: 0.139,  dist: 0.6,  A: [0.2, 0.1, 0.12],  w: [0.15, 0.09, 0.12], ph: [0.4, 1, 1.6], pose: (w, t) => [w.yaw, w.pitch * 0.8 + 0.1, w.roll * 1.1], shape: t => SH.pufferfish(E, t) });
+addSp('eagleRay',    { sd: 330, s: 0.714,  dist: 3.2,  A: [2.0, 0.5, 1.2],    w: [0.15, 0.2, 0.15], ph: [0, 1, 1.57],  pose: (w, t) => [w.yaw, w.pitch * 0.8 + 0.3, w.roll * 1.4 + 0.2 * sn(t * 0.31)], shape: t => SH.eagleRay(E, t) });
+addSp('loggerhead',  { sd: 365, s: 0.474,  dist: 2.6,  A: [1.6, 0.4, 1.0],    w: [0.2, 0.2, 0.2],   ph: [0, 2, 1.57],  pose: (w, t) => [w.yaw, w.pitch * 0.8 + 0.1 * sn(t * 0.97 - 0.9), w.roll * 1.2 + 0.1], shape: t => SH.loggerhead(E, t) });
+addSp('yellowfin',   { sd: 400, s: 0.682,  dist: 3.6,  A: [2.4, 0.7, 1.2],          w: [0.3, 0.2, 0.3],   ph: [0, 1, 1.57],  pose: (w, t) => [w.yaw, w.pitch * 0.8, w.roll * 1.2], shape: t => SH.yellowfin(E, t) });
+addSp('ctenophore',  { sd: 435, s: 0.057,  dist: 0.7,  A: [0.08, 0.1, 0.05],  w: [0.06, 0.1, 0.05], ph: [0.8, 0, 1.6], pose: (w, t) => [t * 0.22, 0.25 * sn(t * 0.27) + 0.15, 0.2 * sn(t * 0.19)], shape: (t, fl) => SH.ctenophore(E, t, fl) });
+addSp('hatchetfish', { sd: 470, s: 0.05,   dist: 0.7,  A: [0.08, 0.06, 0.05],  w: [0.1, 0.13, 0.1],  ph: [0.4, 1, 1.6], pose: (w, t) => [0.12 * sn(t * 0.3) + w.yaw * 0.4, w.pitch * 0.5, 0.06 * sn(t * 0.5)], shape: t => SH.hatchetfish(E, t) });
+addSp('sailfish',    { sd: 505, s: 0.8,    dist: 4.2,  A: [3, 0.7, 1.5],        w: [0.4, 0.15, 0.4], ph: [0, 1, 1.57],   pose: (w, t) => [w.yaw, w.pitch * 0.8, w.roll * 1.3], shape: t => SH.sailfish(E, t) });
+addSp('nautilus',    { sd: 540, s: 0.1,    dist: 0.5,  A: [0.18, 0.1, 0.1],   w: [0.06, 0.09, 0.05], pose: (w, t) => [w.yaw * 0.7 + 0.35, 0.12 + 0.12 * sn(t * 0.8), w.roll * 0.8], shape: t => SH.nautilus(E, t) });
+addSp('pyrosome',    { sd: 585, s: 2.58,   dist: 12,   A: [2.0, 0.6, 1.5],    w: [0.05, 0.07, 0.05], ph: [0.3, 1, 2],   win: 28, pose: (w, t) => [w.yaw, w.pitch * 0.5, w.roll * 0.5], shape: (t, fl) => SH.pyrosome(E, t, fl) });
+addSp('oarfish',     { sd: 645, s: 2.29,   dist: 16,   A: [1.5, 0.6, 1.0],    w: [0.05, 0.07, 0.04], ph: [0, 1, 2],     win: 28, pose: (w, t) => [0.55 + 0.25 * sn(t * 0.09), 0.8 + 0.07 * sn(t * 0.3), 0.08 * sn(t * 0.13)], shape: t => SH.oarfish(E, t) });
+addSp('fireflySquid',{ sd: 790, s: 0.03,   dist: 0.7,  A: [0.08, 0.06, 0.05],  w: [0.07, 0.1, 0.06], ph: [0.4, 1, 1.6], pose: (w, t) => [w.yaw, w.pitch * 0.8, w.roll], shape: t => SH.fireflySquid(E, t) });
+addSp('viperfish',   { sd: 840, s: 0.0806, dist: 0.55,  A: [0.2, 0.1, 0.12],  w: [0.12, 0.09, 0.1], ph: [0.6, 0, 1.6], pose: (w, t) => [w.yaw, w.pitch * 0.6, w.roll * 0.5], shape: t => SH.viperfish(E, t) });
+addSp('atolla',      { sd: 1110,s: 0.0433, dist: 0.8,  A: [0.08, 0.1, 0.06],  w: [0.05, 0.08, 0.06], ph: [0, 1, 1.6],   pose: (w, t) => [t * 0.15, 0.18 * sn(t * 0.3) - 0.2, 0.1 * sn(t * 0.21)], shape: (t, fl) => SH.atolla(E, t, fl) });
+for (const cr of CREATURES) STOPS.push(cr.sd != null ? cr.sd : cr.depth);
+STOPS.sort((a, b) => a - b);
+
+// 라벨
+for (const cr of CREATURES){
+  cr.el = document.createElement('div'); cr.el.className = 'lab';
+  cr.el.innerHTML = `<b>${esc(cr.name)}</b><i>${esc(cr.sci)}</i><div class="d mono">${fmt(cr.sd != null ? cr.sd : cr.depth)} m · ${esc(cr.size)}</div><p>${esc(cr.fact)}</p>`;
+  labelsEl.appendChild(cr.el);
+}
+function project(P){
+  const dx = P[0] - CAM.x, dy = P[1] - CAM.y, dz = P[2] - CAM.z;
+  const zc = dx * CAM.f[0] + dy * CAM.f[1] + dz * CAM.f[2];
+  if (zc < 0.2) return null;
+  const xc = dx * CAM.r[0] + dy * CAM.r[1] + dz * CAM.r[2], yc = dx * CAM.u[0] + dy * CAM.u[1] + dz * CAM.u[2];
+  return [W / 2 + F * xc / zc, H / 2 - F * yc / zc, zc, Math.hypot(dx, dy, dz)];
+}
+
+// ---------- 바다눈: 카메라 둘레 상자 안의 3D 입자 ----------
+const SNOW = [];
+for (let i = 0; i < 1100; i++) SNOW.push([Math.random() * 14 - 7, Math.random() * 14 - 7, Math.random() * 16 + 0.3, Math.random()]);
+
+// ---------- 입력 ----------
+let mx = 0.5, my = 0.5, lookX = 0, lookY = 0, moved = false;
+addEventListener('pointermove', e => { mx = e.clientX / W; my = e.clientY / H; moved = true; });
+addEventListener('pointerdown', e => { mx = e.clientX / W; my = e.clientY / H; });
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const t0 = performance.now();
+let last = 0, camD = 3, prevD = 3;
+const AIM = { w: 0, yaw: 0, pitch: 0 };
+// 하강 입력: 휠·터치·키보드가 목표 수심을 밀고, 목표는 잠수정보다 너무 앞서가지 못함
+let target = 3, started = false;
+let lastIn = -1e9;
+function push(px){ lastIn = performance.now(); started = true; target = clamp(target + px / pxPerM(target), 3, MAXD); }
+addEventListener('wheel', e => { e.preventDefault(); push(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1)); }, { passive: false });
+let ty0 = null;
+addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchmove', e => { if (ty0 == null) return; const y = e.touches[0].clientY; push((ty0 - y) * 2); ty0 = y; e.preventDefault(); }, { passive: false });
+addEventListener('keydown', e => {
+  const k = { ArrowDown: 120, PageDown: 600, ' ': 600, ArrowUp: -120, PageUp: -600 }[e.key];
+  if (k){ e.preventDefault(); push(k); }
+});
+for (const c of STOPS){ const d = document.createElement('div'); d.className = 'dot'; d.style.top = (c / MAXD * 100) + '%'; prog.appendChild(d); }
+function frame(now){
+  requestAnimationFrame(frame);
+  if (now - last < 1000 / 30) return;
+  last = now;
+  const t = reduce ? 0 : (now - t0) / 1000;
+
+  // 스크롤 = 목표 수심. 잠수정은 부드럽게 따라 내려감
+  prevD = camD;
+  // 생물 근처에서는 최대 하강 속도도 낮춤 (초당 m)
+  const nearStop = STOPS.reduce((a, c) => Math.max(a, Math.exp(-(((camD - c) / 25) ** 2))), 0);
+  const nearCore = STOPS.reduce((a, c) => Math.max(a, Math.exp(-(((camD - c) / 6) ** 2))), 0);
+  const vmax = (2.5 + 90 * (1 - nearStop)) * (1 - 0.7 * nearCore);
+  camD += clamp((target - camD) * 0.08, -vmax / 30, vmax / 30);
+  target = clamp(target, camD - Math.max(6, vmax * 0.6), camD + Math.max(6, vmax * 0.6));   // 입력이 잠수정을 너무 앞서지 않게
+  const vel = (camD - prevD) * 30;                                // m/s
+  lookX += ((mx - 0.5) * 1.3 - lookX) * 0.08; lookY += ((0.5 - my) * 1.0 - lookY) * 0.08;
+  CAM.y = -camD; CAM.x = 0.15 * Math.sin(t * 0.3); CAM.z = 0;
+  // 가까운 생물 쪽으로 시선이 따라가되, 생물 수심 근처(±약 8m)에서만: 지나가면 곧바로 놓아줘서 다음 생물까지 시선이 끌려 올라가지 않음. 마우스는 그 위에 더해짐
+  let aw = 0, ay = 0, ap = 0;
+  for (const cr of CREATURES){
+    const w = 0.85 * Math.exp(-(((camD - (cr.sd != null ? cr.sd : cr.depth)) / (cr.aimR || 6)) ** 2));
+    if (w > aw){ const c = cr.center(t), dx = c[0] - CAM.x, dy = c[1] - CAM.y, dz = c[2] - CAM.z; aw = w; ay = clamp(Math.atan2(dx, dz), -0.6, 0.6); ap = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.3, 0.3); }   // 살짝만 끌려가게(위아래로 급히 꺾이지 않게)
+  }
+  AIM.w += (aw - AIM.w) * (aw > AIM.w ? 0.06 : 0.12); AIM.yaw += (ay - AIM.yaw) * 0.06; AIM.pitch += (ap - AIM.pitch) * 0.06;
+  const freeP = 0.55 * (1 - smooth(0, 60, camD)) - clamp(vel * 0.004, -0.15, 0.15);
+  CAM.yaw = AIM.yaw * AIM.w + lookX * (1 - 0.5 * AIM.w) + 0.03 * Math.sin(t * 0.21);
+  CAM.pitch = clamp(AIM.pitch * AIM.w + freeP * (1 - AIM.w) + lookY * (1 - 0.5 * AIM.w) + 0.015 * Math.sin(t * 0.5), -1.25, 1.25);
+  camBasis();
+
+  // 3D 생물: 화면에 들어올 만한 수심대만
+  ZB.fill(-1e9); CID.fill(-1); GV.fill(0); GID.fill(-1);
+  for (let k = 0; k < CREATURES.length; k++){
+    const cr = CREATURES[k];
+    if (Math.abs((cr.sd != null ? cr.sd : cr.depth) - camD) > (cr.win || 45)){ cr.vis = false; continue; }
+    const c = cr.center(t), pr = project(c);
+    cr.near = pr && pr[3] < cr.range ? smooth(0.97, 0.995, pr[2] / pr[3]) : 0;      // 정면으로 비추면 반응
+    E.cid = k; E.alb = 1; cr.gen(t); cr.vis = true;
+  }
+
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  applyFont(FS, CW);
+
+  // 배경: 시선 방향마다 물빛, 위로는 수면(스넬의 창)과 빛줄기
+  const Ld = light(camD), surf = camD < 400;
+  const MOON = (() => { const v = [0.25, 0.92, 0.3], m = Math.hypot(...v); return v.map(a => a / m); })();
+  let count = 0;
+  for (let j = 0; j < ROWS; j++){
+    const ny = -((j + 0.5) * CH - H / 2) / F;
+    for (let i = 0; i < COLS; i++){
+      const q = j * COLS + i;
+      let v = 0, color = -1, chr = null;
+      const cid = CID[q], gid = GID[q], gv = GV[q];
+      const bodyV = cid >= 0 ? LV[q] : 0;
+      if (gid >= 0 && gv > 0.08 && gv >= bodyV){
+        const g = CREATURES[gid]; v = gv; color = glowColor(g.glowCol, gv);
+        if (gv > 0.95) chr = g.sci[(i + j * 5) % g.sci.length];
+      } else if (bodyV > 0.07){
+        const cr = CREATURES[cid]; v = bodyV; color = shade(cr.col, bodyV);
+        if (bodyV > 0.9 && !cr.noName) chr = cr.sci.replace(/\s/g, '')[(i + j * 5) % 10];
+      } else {
+        const nx = ((i + 0.5) * CW - W / 2) / F;
+        let dx = CAM.r[0] * nx + CAM.u[0] * ny + CAM.f[0], dy = CAM.r[1] * nx + CAM.u[1] * ny + CAM.f[1], dz = CAM.r[2] * nx + CAM.u[2] * ny + CAM.f[2];
+        const dl = Math.hypot(dx, dy, dz); dx /= dl; dy /= dl; dz /= dl;
+        let w = Ld * (0.015 + 0.17 * Math.pow(Math.max(0, dy + 0.15), 1.6));   // 위로 갈수록 밝은 물빛
+        if (surf && dy > 0.05){
+          const tt = camD / dy, att = Math.exp(-tt / 45);
+          if (att > 0.01){
+            const sx = CAM.x + dx * tt, sz = CAM.z + dz * tt;
+            const rip = vnoise(sx * 0.35 + t * 0.4, sz * 0.35) * 0.6 + vnoise(sx * 0.9 - t * 0.6, sz * 0.9 + t * 0.3) * 0.4;
+            const inWin = smooth(0.63, 0.69, dy);                            // 스넬의 창: 위쪽 약 48도 안쪽만 하늘이 보임
+            const ring = gauss(dy - 0.665, 0.018);                             // 창 가장자리의 밝은 테
+            const moon = Math.pow(Math.max(0, dx * MOON[0] + dy * MOON[1] + dz * MOON[2]), 260);
+            const caus = Math.pow(Math.abs(Math.sin(rip * 9 + t * 0.5)), 6);
+            w += att * (inWin * (0.22 + 0.45 * caus) + ring * 0.35 + (1 - inWin) * 0.05 * caus + moon * 2.2 * inWin);
+            if (moon * inWin > 0.4) chr = '@';
+          }
+        }
+        if (Ld > 0.01 && dy > -0.4){                                           // 위에서 비스듬히 내려오는 빛줄기
+          const az = Math.atan2(dx, dz);
+          const ray = Math.pow(0.5 + 0.5 * Math.sin(az * 55 + Math.sin(az * 9 + t * 0.15) * 3 + t * 0.12), 22) * (0.5 + 0.5 * vnoise(az * 8, t * 0.2));
+          w += ray * Ld * 0.28 * smooth(-0.4, 0.5, dy) * (1 - smooth(0.6, 0.7, dy));
+        }
+        // 전조등 원뿔 안의 물: 미세한 산란
+        const cone = smooth(0.7, 0.97, dx * CAM.f[0] + dy * CAM.f[1] + dz * CAM.f[2]);
+        if (cone > 0 && hash(i, j + Math.floor(t * 4)) < 0.08 * cone) w = Math.max(w, 0.1 + 0.08 * cone);
+        v = w;
+        if (v > 0.06) color = tint([12, 30, 46], [190, 225, 240], clamp(v * 1.1, 0, 1));
+        if (!chr && v > 0.06) chr = " ..'`:-~=+*"[clamp(v / 0.9, 0, 1) * 10 | 0];
+      }
+      if (color < 0 || v < 0.06 || chr === ' ') continue;
+      let k = clamp(v / 1.15, 0, 1) * (RAMP.length - 1) | 0; if (k === 0) k = 1;
+      emit(i, j, i * CW, j * CH, color, chr || RAMP[k]);
+      count++;
+    }
+  }
+  drawBatch();
+
+  // 바다눈: 내려갈수록 위로 스쳐 지나감. 빠르면 줄무늬로 늘어남
+  ctx.letterSpacing = '0px';
+  const streak = Math.abs(vel) > 6;
+  for (const p of SNOW){
+    p[1] += vel / 30 + 0.004 * Math.sin(t + p[3] * 9);
+    if (p[1] > 7) p[1] -= 14; if (p[1] < -7) p[1] += 14;
+    const wx = CAM.x + p[0], wy = CAM.y + p[1], wz = CAM.z + p[2];
+    const pr = project([wx, wy, wz]);
+    if (!pr || pr[0] < 0 || pr[1] < 0 || pr[0] > W || pr[1] > H) continue;
+    const ci = (pr[0] / CW) | 0, cj = (pr[1] / CH) | 0, cq = cj * COLS + ci;
+    if (CID[cq] >= 0 && -pr[2] < ZB[cq]) continue;
+    const cone = 0.2 + 0.8 * smooth(0.6, 0.94, pr[2] / pr[3]), att = 1 / (1 + (pr[3] / 8) ** 2);
+    const b = clamp((cone * att * 1.4 + Ld * 0.25) * Math.exp(-pr[3] / 12), 0, 1);
+    if (b < 0.05) continue;
+    ctx.fillStyle = `rgba(200,215,225,${b})`;
+    ctx.fillText(streak ? '|' : pr[3] < 2.5 ? 'o' : pr[3] < 6 ? '*' : '.', pr[0], pr[1]);
+  }
+
+  // 스캔 라벨: 시야 안, 가까이 있는 생물 중 화면 중앙에 가장 가까운 하나만(여러 마리가 겹쳐 있어도 패널이 겹치지 않게)
+  let best = null, bs = 1e9;
+  for (const cr of CREATURES){
+    if (!cr.vis) continue;
+    const pr = project(cr.center(t));
+    if (pr && pr[3] < cr.range && pr[0] > 0 && pr[0] < W && pr[1] > 0 && pr[1] < H){
+      const sc = Math.hypot(pr[0] - W / 2, pr[1] - H / 2) / H + pr[3] / cr.range * 0.3;
+      if (sc < bs){ bs = sc; best = cr; }
+    }
+  }
+  for (const cr of CREATURES){
+    const on = cr === best;
+    if (on) cr.el.style.transform = `translate(24px,${(H - 190) | 0}px)`;       // 잠수정 스캔 패널
+    cr.el.style.opacity = on ? 1 : 0;
+  }
+
+  depthEl.textContent = fmt(camD) + ' m';
+  subEl.textContent = `하강 ${vel.toFixed(1)} m/s · 수압 약 ${fmt(1 + camD / 10)}기압 · letters ${fmt(count)}`;
+  hintEl.style.opacity = started ? 0 : 1;
+  const pr = clamp(camD / MAXD, 0, 1) * 100; progFill.style.height = pr + '%'; progNow.style.top = pr + '%';
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
