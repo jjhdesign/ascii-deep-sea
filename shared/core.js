@@ -35,12 +35,19 @@
   // ---------- 글자 묶어 그리기 ----------
   // 비슷한 색(5비트 양자화)끼리 모으고, 같은 줄에서 이어지는 같은 색 칸은 한 문자열로 한 번에 fillText.
   // 반환한 emit/drawBatch/applyFont는 구조분해해서 쓰면 호출 비용이 없다.
-  A.createBatcher = function (ctx) {
+  // qb: 색 한 채널당 양자화 비트 수(기본 5). 줄이면(4) 같은 색으로 묶이는 칸이 늘어 fillText 호출이 줄고, 색은 약간 거칠어진다.
+  A.createBatcher = function (ctx, qb = 5) {
     const BATCH = new Map(), KEYSTR = new Map();
+    const QS = 8 - qb, QM = (1 << qb) - 1, QH = qb < 5 ? 1 << (QS - 1) : 0;   // 5비트 미만일 땐 반올림(어두운 글자가 더 어두워지는 것 방지)
     let MERGE = false, runKey = -1, runRow = -1, runI = -1, runX = 0, runY = 0, runStr = '';
     function flushRun() { if (runKey < 0) return; let a = BATCH.get(runKey); if (!a) { a = []; BATCH.set(runKey, a); } a.push(runX, runY, runStr); runKey = -1; }
     function emit(i, j, x, y, col, chr) {
-      const key = ((col >> 19) & 31) << 10 | ((col >> 11) & 31) << 5 | ((col >> 3) & 31);
+      let key;
+      if (qb === 5) key = ((col >> 19) & 31) << 10 | ((col >> 11) & 31) << 5 | ((col >> 3) & 31);
+      else {
+        const r = Math.min(255, ((col >> 16) & 255) + QH) >> QS, g2 = Math.min(255, ((col >> 8) & 255) + QH) >> QS, b = Math.min(255, (col & 255) + QH) >> QS;
+        key = (r << (2 * qb)) | (g2 << qb) | b;
+      }
       if (MERGE && key === runKey && j === runRow && i === runI + 1) { runStr += chr; runI = i; return; }
       flushRun(); runKey = key; runRow = j; runI = i; runX = x; runY = y; runStr = chr;
     }
@@ -49,7 +56,7 @@
       for (const [key, a] of BATCH) {
         if (!a.length) continue;
         let st = KEYSTR.get(key);
-        if (!st) { st = `rgb(${((key >> 10) & 31) * 8.23 | 0},${((key >> 5) & 31) * 8.23 | 0},${(key & 31) * 8.23 | 0})`; KEYSTR.set(key, st); }
+        if (!st) { const k = 255 / QM; st = `rgb(${((key >> (2 * qb)) & QM) * k | 0},${((key >> qb) & QM) * k | 0},${(key & QM) * k | 0})`; KEYSTR.set(key, st); }
         ctx.fillStyle = st;
         for (let q = 0; q < a.length; q += 3) ctx.fillText(a[q + 2], a[q], a[q + 1]);
         a.length = 0;

@@ -94,7 +94,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 <script>
 {
 const cv = document.getElementById('c');
-const ctx = cv.getContext('2d');
+const ctx = cv.getContext('2d', { alpha: false });   // 배경이 전부 검정이라 투명 합성 불필요
 const depthEl = document.getElementById('depth');
 const zoneEl = document.getElementById('zone');
 const lettersEl = document.getElementById('letters');
@@ -140,20 +140,22 @@ function clearL(L){ L.ZB.fill(-1e9); L.CID.fill(-1); L.GV.fill(0); L.GID.fill(-1
 function useL(L, c, r, w, h){ ZB = L.ZB; S1 = L.S1; S2 = L.S2; CID = L.CID; MAT = L.MAT; GV = L.GV; GID = L.GID; gcols = c; grows = r; gcw = w; gch = h; }
 let MASK = new Uint8Array(0);
 // 생물 칸의 밝기·색·글자
+const CCR = [0, 0, null];   // creatureCell 결과 재사용(칸마다 새 배열 할당 방지). 호출 직후에만 읽을 것
 function creatureCell(L, q, i, j, torch){
   const cid = L.CID[q], gid = L.GID[q], gv = L.GV[q];
   let bodyV = 0, cr = null;
   if (cid >= 0){ cr = CREATURES[cid]; bodyV = Math.max(cr._base * L.S1[q], torch * cr._dark * L.S2[q] * 1.25) * (cr.gain && torch < 0.3 ? cr.gain : 1); if (cr._hl) bodyV = bodyV * 1.35 + 0.1; }
   if (gid >= 0 && gv > 0.08 && gv >= bodyV){
     const g = CREATURES[gid], gv2 = g._hl ? gv * 1.3 + 0.1 : gv;
-    return [gv2, glowColor(g.glowCol, gv2), gv2 > 0.95 && g.glowName ? g.chars[(i + j * 5) % g.chars.length] : null];
+    CCR[0] = gv2; CCR[1] = glowColor(g.glowCol, gv2); CCR[2] = gv2 > 0.95 && g.glowName ? g.chars[(i + j * 5) % g.chars.length] : null; return CCR;
   }
   if (bodyV > 0.08){
     const m = L.MAT[q];
     let chr = null;
+    if (m === 3){ CCR[0] = bodyV; CCR[1] = 0x0c0a10; CCR[2] = ' '; return CCR; }                      // 동공: 어두운 칸(빈 칸으로 그려 흰 눈 속에 까맣게 보임)
     if (m === 2 && cr.name === '고래 낙하') chr = 'Osedax'[(i + j) % 6];
     else if (m === 0 && bodyV > 0.85) chr = cr.chars[(i + j * 5) % cr.chars.length];
-    return [bodyV, shade(m === 2 && cr.altCol ? cr.altCol : cr.col, bodyV), chr];
+    CCR[0] = bodyV; CCR[1] = shade(m === 2 && cr.altCol ? cr.altCol : cr.col, bodyV); CCR[2] = chr; return CCR;
   }
   return null;
 }
@@ -253,19 +255,60 @@ const MESH_HOST = {
   put(q, zz){ if (zz <= ZB[q]) return; ZB[q] = zz; CID[q] = E.cid; MAT[q] = meshMat; S1[q] = meshS1; S2[q] = meshS2; }
 };
 const WHALE = { ready: false, M: null };
-ASCII.mesh.load('../shared/whale_mesh.js', 'WHALE_MESH', M => { WHALE.M = M; WHALE.ready = true; });
 const SQUID = { ready: false, M: null };
-ASCII.mesh.load('../shared/squid_mesh.js', 'SQUID_MESH', M => { SQUID.M = M; SQUID.ready = true; });
 const RAY = { ready: false, M: null };
-ASCII.mesh.load('../shared/eagle_ray_mesh.js', 'EAGLE_RAY_MESH', M => { RAY.M = M; RAY.ready = true; });
 const TURTLE = { ready: false, M: null };
-ASCII.mesh.load('../shared/loggerhead_mesh.js', 'LOGGERHEAD_MESH', M => { TURTLE.M = M; TURTLE.ready = true; });
 const ANGLER = { ready: false, M: null };
-ASCII.mesh.load('../shared/anglerfish_mesh.js', 'ANGLER_MESH', M => { ANGLER.M = M; ANGLER.ready = true; });
 const GSHARK = { ready: false, M: null };
-ASCII.mesh.load('../shared/greenland_shark_mesh.js', 'GREENLAND_MESH', M => { GSHARK.M = M; GSHARK.ready = true; });
 const GOBLIN = { ready: false, M: null };
-ASCII.mesh.load('../shared/goblin_shark_mesh.js', 'GOBLIN_MESH', M => { GOBLIN.M = M; GOBLIN.ready = true; });
+
+// 메시 지연 로드/해제 (인벤토리처럼 가까운 것만 메모리에 올림).
+// 카메라가 생물 수심 LOAD_NEAR(m) 안으로 들어오면 가까운 순서로 하나씩 받고, UNLOAD_FAR(m) 밖으로 벗어나면 풀어 준다.
+// 아직 안 올라왔거나 풀린 동안엔 각 생물의 gen()이 절차적 모델로 그린다(.ready === false).
+const MESH_DEFS = [
+  { h: RAY,    src: '../shared/eagle_ray_mesh.js',       g: 'EAGLE_RAY_MESH', depth: 145 },
+  { h: TURTLE, src: '../shared/loggerhead_mesh.js',       g: 'LOGGERHEAD_MESH', depth: 200 },
+  { h: SQUID,  src: '../shared/squid_mesh.js',            g: 'SQUID_MESH',     depth: 720 },
+  { h: WHALE,  src: '../shared/whale_mesh.js',            g: 'WHALE_MESH',     depth: 980 },
+  { h: ANGLER, src: '../shared/anglerfish_mesh.js',       g: 'ANGLER_MESH',    depth: 2330 },
+  { h: GSHARK, src: '../shared/greenland_shark_mesh.js',  g: 'GREENLAND_MESH', depth: 2650 },
+  { h: GOBLIN, src: '../shared/goblin_shark_mesh.js',     g: 'GOBLIN_MESH',    depth: 3450 },
+].map(d => ({ ...d, state: 0, sc: null, retryAt: 0 }));   // state: 0 비어 있음, 1 받는 중, 2 올라옴
+const MESH_LOAD_NEAR = 800, MESH_UNLOAD_FAR = 1500;
+let meshBusy = false;
+function meshRelease(d){
+  d.h.ready = false; d.h.M = null; d.state = 0;
+  delete window[d.g];                                          // 원본 base64 데이터 해제
+  if (d.sc){ d.sc.remove(); d.sc = null; }
+}
+function meshPump(cam){
+  let best = null, bd = MESH_LOAD_NEAR;
+  const now = performance.now();
+  for (const d of MESH_DEFS){
+    const dist = Math.abs(cam - d.depth);
+    if (d.state === 2 && dist > MESH_UNLOAD_FAR) meshRelease(d);
+    else if (d.state === 0 && dist < bd && now >= d.retryAt){ best = d; bd = dist; }
+  }
+  if (!best || meshBusy) return;
+  meshBusy = true; best.state = 1;
+  const sc = document.createElement('script');
+  best.sc = sc; sc.src = best.src;
+  const fail = () => { best.state = 0; best.retryAt = performance.now() + 5000; if (best.sc){ best.sc.remove(); best.sc = null; } meshBusy = false; };
+  sc.onerror = fail;
+  sc.onload = () => {
+    const D = window[best.g];
+    if (!D){ fail(); return; }
+    // 디코딩은 한가한 틈에 (프레임 중간에 끼지 않게)
+    // timeout 없으면 렌더 루프가 바쁠 때 idle 콜백이 끝없이 밀려 meshBusy가 풀리지 않는다
+    (window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 300 }) : f => setTimeout(f, 0))(() => {
+      try { best.h.M = ASCII.mesh.decode(D); best.h.ready = true; best.state = 2; }
+      catch (e){ best.state = 0; best.retryAt = performance.now() + 5000; if (best.sc){ best.sc.remove(); best.sc = null; } }
+      delete window[best.g];
+      meshBusy = false;
+    });
+  };
+  document.head.appendChild(sc);
+}
 
 // 헤엄 경로: 3D 리사주 곡선을 따라가며 진행 방향으로 몸을 돌리고, 꺾일 때 기울어짐
 function swim(t, A, w, ph){
@@ -329,7 +372,13 @@ const CREATURES = [
     track(this, sw.x, sw.y);
     if (SQUID.ready){                                                // Blender 메시(m 단위) → px/m = S * mlen / len, 움직임은 shared/squid_rig.js
       E.pose(sw.yaw, sw.pitch, sw.roll, this.S * this.mlen / this.len, sw.x, sw.y, sw.z);
-      ASCII.mesh.skinSquid(SQUID.M, t, jet); ASCII.mesh.draw(SQUID.M, MESH_HOST); return;
+      ASCII.mesh.skinSquid(SQUID.M, t, jet);
+      const SM = SQUID.M;
+      if (!SM.pupilDone){                                            // 눈(부위 5)은 흰 덩어리라 눈으로 안 읽힘 → 바깥쪽을 향한 정점을 재질 3(동공, 어둡게)으로 바꿈. 처음 한 번만
+        SM.pupilDone = true;
+        for (let i = 0; i < SM.n; i++) if (SM.part[i] === 5){ const nz = SM.N[i * 3 + 2]; if (Math.abs(nz) > 0.819 && nz * SM.P[i * 3 + 2] > 0) SM.MT[i] = 3; }
+      }
+      ASCII.mesh.draw(SM, MESH_HOST); return;
     }
     E.pose(sw.yaw, sw.pitch, sw.roll, this.S, sw.x, sw.y, sw.z);
     SH.squid(E, t, jet, { eyeMat: 2 });                              // 메시 로딩 전/실패 시 절차적 모델
@@ -616,59 +665,75 @@ const CREATURES = [
   }
 },
 {
-  name: '고래 낙하', labelAt: [0.04, -265], dcap: 3.5, len: 16, mlen: 14, refS: 50, size: '뼈대 길이 약 16m', sci: 'Physeter macrocephalus', depth: FLOOR - 62, fx: 0.36, minVis: 0.85, box: [-1150, -360, 1150, 200], col: [225, 218, 200], glowCol: [0,0,0], altCol: [220, 70, 70],
+  // coarse: 뼈 표본 밀도를 낮춤(1.0이면 너무 빽빽해 보였음). 한 줄로 이어진 정의라 주석을 줄 중간에 넣으면 뒤쪽 속성이 전부 사라지니 주의
+  name: '고래 낙하', labelAt: [0.04, -265], dcap: 3.5, coarse: 1.3, len: 16, mlen: 14, refS: 50, size: '뼈대 길이 약 16m', sci: 'Physeter macrocephalus', depth: FLOOR - 62, fx: 0.36, minVis: 0.85, box: [-1150, -360, 1150, 200], col: [225, 218, 200], glowCol: [0,0,0], altCol: [220, 70, 70],
   fact: '죽은 고래가 해저에 가라앉으면 수십 년 동안 심해 생물의 먹이터가 돼요. 뼈만 먹고 사는 오세닥스(Osedax) 벌레도 여기 모여요.',
   gen(t, yOf){
     // 뼈대는 고정. 바닥 높이에 맞춰 놓고, 썩은 사체처럼 갈비뼈가 양옆으로 벌어져 퇴적층 위에 누운 모습
     const floorY = yOf(FLOOR - 25), S = this.S;
     E.pose(0.42, 0, 0.42, S, 0, this.ay + 0.42 * S - floorY, 0);
-    const bone = (u, v) => 0.72 + 0.22 * vnoise(u * 23 + v * 7, v * 19 + u * 3);
-    const osedax = (x, y, z, n) => { for (let q = 0; q < n; q++){ const a = q * 2.4, r = 0.03 + 0.05 * hash(q, x * 10); E.pt(x + r * Math.cos(a), y + 0.04 + 0.05 * hash(q, 3), z + r * Math.sin(a), 0, 1, 0, 2); } };
-    // 척추: 몸통뼈, 위로 솟은 극돌기, 옆으로 뻗은 횡돌기, 꼬리 쪽 아래 V자 혈관궁
-    const NV = 40, vx = k => 2.75 - k * 0.255, vy = k => 0.04 * Math.sin(k * 0.15);
-    for (let k = 0; k < NV; k++){
-      const x = vx(k), y = vy(k), sz = k < 30 ? 1 - k / 70 : 0.57 * (1 - (k - 30) / 14), r = 0.19 * sz;
-      E.tube(3, 12, u => [x + 0.1 - 0.2 * u, y, 0], () => [r, r], 0, { alb: () => 0.85 });
-      E.surf(2, 2, (u, v) => [x + 0.06 - 0.12 * u, y + r, 0], 0);           // 디스크 면
-      const h = k < 6 ? 0.25 + k * 0.06 : k < 26 ? 0.58 * sz : Math.max(0.05, 0.4 * (1 - (k - 26) / 12));
-      E.surf(3, 6, (u, v) => [x + 0.07 - 0.12 * u - 0.12 * v, y + r + h * v, 0], 0, { two: true, alb: bone });
-      if (k > 3 && k < 31){ const w = 0.36 * sz; for (const sd of [-1, 1]) E.surf(3, 5, (u, v) => [x + 0.06 - 0.1 * u, y + 0.02 - 0.04 * v, sd * (r + w * v)], 0, { two: true, alb: bone }); }
-      if (k > 26 && k < 39){ const hh = 0.22 * (1 - (k - 27) / 14); for (const sd of [-1, 1]) E.line(6, u => [x, y - r - hh * u, sd * 0.05 * (1 - u)], 0); }
-      if (k % 7 === 3) osedax(x, y + r + h * 0.6, 0, 26);
-    }
-    // 갈비뼈: 납작하고 휘어진 뼈. 몇 개는 빠져서 엇나간 자리에 놓임
-    for (let k = 0; k < 11; k++){
-      const x0 = vx(k + 2), y0 = vy(k + 2), L = 1.75 - k * 0.07;
-      for (const sd of [-1, 1]){
-        const loose = (k * 3 + (sd > 0 ? 1 : 0)) % 5 === 2, dx = loose ? -0.25 - 0.1 * k % 3 : 0, dz = loose ? sd * 0.35 : 0;
-        E.tube(28, 6, u => [x0 - 0.35 * u + dx * u, y0 + 0.05 - 0.45 * Math.pow(u, 1.6), sd * (0.2 + L * Math.sin(u * Math.PI * 0.48)) + dz * u],
-          u => { const r = 0.055 * (1 - 0.6 * u) + 0.012; return [r * 0.55, r]; }, 0, { alb: u => 0.78 + 0.18 * Math.sin(u * 30) });
-        if ((k + (sd > 0 ? 1 : 0)) % 3 === 0) osedax(x0 - 0.2, y0 - 0.05, sd * (0.2 + L * 0.5), 18);
+    // 뼈대는 시간에 따라 안 변하므로, 샘플링한 점을 한 번만 기록해 두고 프레임마다 재생한다(곡면·관 샘플링의 sin/클로저 비용 제거).
+    // 샘플 간격은 격자 칸 크기·배율·coarse·cap에 달려 있어 그게 바뀌면 다시 기록한다. 자세(E.pose)는 매 프레임 바뀌어도 모델 좌표를 저장하므로 문제없다.
+    const drawStatic = () => {
+      const bone = (u, v) => 0.72 + 0.22 * vnoise(u * 23 + v * 7, v * 19 + u * 3);
+      const osedax = (x, y, z, n) => { for (let q = 0; q < n; q++){ const a = q * 2.4, r = 0.03 + 0.05 * hash(q, x * 10); E.pt(x + r * Math.cos(a), y + 0.04 + 0.05 * hash(q, 3), z + r * Math.sin(a), 0, 1, 0, 2); } };
+      // 척추: 몸통뼈, 위로 솟은 극돌기, 옆으로 뻗은 횡돌기, 꼬리 쪽 아래 V자 혈관궁
+      const NV = 40, vx = k => 2.75 - k * 0.255, vy = k => 0.04 * Math.sin(k * 0.15);
+      for (let k = 0; k < NV; k++){
+        const x = vx(k), y = vy(k), sz = k < 30 ? 1 - k / 70 : 0.57 * (1 - (k - 30) / 14), r = 0.19 * sz;
+        E.tube(3, 12, u => [x + 0.1 - 0.2 * u, y, 0], () => [r, r], 0, { alb: () => 0.85 });
+        E.surf(2, 2, (u, v) => [x + 0.06 - 0.12 * u, y + r, 0], 0);           // 디스크 면
+        const h = k < 6 ? 0.25 + k * 0.06 : k < 26 ? 0.58 * sz : Math.max(0.05, 0.4 * (1 - (k - 26) / 12));
+        E.surf(3, 6, (u, v) => [x + 0.07 - 0.12 * u - 0.12 * v, y + r + h * v, 0], 0, { two: true, alb: bone });
+        if (k > 3 && k < 31){ const w = 0.36 * sz; for (const sd of [-1, 1]) E.surf(3, 5, (u, v) => [x + 0.06 - 0.1 * u, y + 0.02 - 0.04 * v, sd * (r + w * v)], 0, { two: true, alb: bone }); }
+        if (k > 26 && k < 39){ const hh = 0.22 * (1 - (k - 27) / 14); for (const sd of [-1, 1]) E.line(6, u => [x, y - r - hh * u, sd * 0.05 * (1 - u)], 0); }
+        if (k % 7 === 3) osedax(x, y + r + h * 0.6, 0, 26);
       }
+      // 갈비뼈: 납작하고 휘어진 뼈. 몇 개는 빠져서 엇나간 자리에 놓임
+      for (let k = 0; k < 11; k++){
+        const x0 = vx(k + 2), y0 = vy(k + 2), L = 1.75 - k * 0.07;
+        for (const sd of [-1, 1]){
+          const loose = (k * 3 + (sd > 0 ? 1 : 0)) % 5 === 2, dx = loose ? -0.25 - 0.1 * k % 3 : 0, dz = loose ? sd * 0.35 : 0;
+          E.tube(28, 6, u => [x0 - 0.35 * u + dx * u, y0 + 0.05 - 0.45 * Math.pow(u, 1.6), sd * (0.2 + L * Math.sin(u * Math.PI * 0.48)) + dz * u],
+            u => { const r = 0.055 * (1 - 0.6 * u) + 0.012; return [r * 0.55, r]; }, 0, { alb: u => 0.78 + 0.18 * Math.sin(u * 30) });
+          if ((k + (sd > 0 ? 1 : 0)) % 3 === 0) osedax(x0 - 0.2, y0 - 0.05, sd * (0.2 + L * 0.5), 18);
+        }
+      }
+      // 두개골: 뒤쪽이 높이 솟은 거대한 접시 모양 분지와 길고 납작한 주둥이뼈(비대칭)
+      E.surf(30, 26, (u, v) => {
+        const x = 2.9 + 2.0 * u, w = 1.05 * Math.sin(Math.PI * (0.18 + 0.82 * u)) * (1 - 0.35 * u), zz = (2 * v - 1);
+        return [x, 0.05 + 0.75 * Math.pow(1 - u, 3) + 0.55 * zz * zz * (1 - 0.6 * u) - 0.1 * u, zz * w + 0.12 * (1 - u)];
+      }, 0, { two: true, alb: bone });
+      E.tube(30, 6, u => { const a = (u - 0.5) * Math.PI * 1.7, x = 3.55 + 1.25 * Math.cos(a) * 0.9 - 0.45, w = 1.0; return [x + 0.6 * (1 - Math.abs(Math.sin(a))), 0.62 + 0.15 * Math.cos(a), Math.sin(a) * w + 0.1]; }, () => [0.05, 0.05], 0, { alb: () => 0.9 });
+      E.tube(30, 12, u => [4.85 + 3.4 * u, -0.05 + 0.18 * u * u, 0.05 * (1 - u)], u => [0.26 * (1 - u) + 0.04, 0.6 * (1 - u * 0.85) + 0.05], 0, { sq: 0.7, alb: u => 0.75 + 0.15 * Math.sin(u * 40) });
+      for (const sd of [-1, 1]) E.ellip(2.86, 0.05, sd * 0.16, 0.1, 0.12, 0.1, 10, 0);   // 후두과
+      for (const sd of [-1, 1]) E.tube(10, 5, u => [3.2 + 0.7 * u, 0.12 + 0.18 * Math.sin(u * Math.PI), sd * (0.95 - 0.1 * u)], () => [0.04, 0.04], 0);  // 광대활
+      // 아래턱: 두 갈래가 앞에서 하나로 붙은 긴 뼈, 앞쪽에만 원뿔 이빨. 사체에서 떨어져 비스듬히 놓임
+      const jaw = u => u < 0.4 ? null : [3.1 + 4.6 * u, -0.38 - 0.04 * u, 0.55 + 0.25 * u];
+      for (const sd of [-1, 1]) E.tube(18, 6, u => [3.0 + 2.0 * u, -0.36, 0.55 + 0.25 * (u * 0.4) + sd * 0.48 * (1 - u)], u => [0.07, 0.05], 0, { alb: () => 0.82 });
+      E.tube(26, 7, u => [5.0 + 2.8 * u, -0.38 - 0.03 * u, 0.65 + 0.15 * u], u => [0.08 * (1 - 0.5 * u), 0.07 * (1 - 0.5 * u)], 0, { alb: () => 0.85 });
+      for (let q = 0; q < 22; q++){
+        const u = q / 22, x = 5.1 + 2.5 * u, z0 = 0.65 + 0.15 * (x - 5) / 2.8;
+        for (const sd of [-1, 1]) E.tube(5, 4, w => [x + 0.02 * w, -0.32 + 0.16 * w, z0 + sd * 0.05 * (1 - 0.3 * w)], w => [0.025 * (1 - w) + 0.006, 0.025 * (1 - w) + 0.006], 0, { alb: () => 1 });
+      }
+      // 앞지느러미뼈: 부채꼴 견갑골, 위팔뼈, 아래팔뼈 두 개, 손가락뼈 마디
+      const fz = 1.35;
+      E.surf(8, 8, (u, v) => [1.9 + 0.55 * u * Math.cos((v - 0.5) * 1.4), -0.32 + 0.02 * v, fz - 0.25 + 0.55 * u * Math.sin((v - 0.5) * 1.4) * 0.7], 0, { two: true, alb: bone });
+      E.tube(8, 6, u => [2.0 + 0.35 * u, -0.34, fz + 0.3 * u], () => [0.07, 0.06], 0);
+      for (const o of [-0.06, 0.06]) E.tube(8, 5, u => [2.35 + 0.35 * u + o, -0.36, fz + 0.3 + 0.25 * u], () => [0.04, 0.035], 0);
+      for (let d = 0; d < 4; d++) for (let p = 0; p < 4; p++){ const x = 2.72 + 0.12 * p + 0.03 * d, z = fz + 0.55 + (d - 1.5) * 0.09 + 0.1 * p; E.ellip(x, -0.37, z, 0.05, 0.025, 0.025, 6, 0); }
+    };
+    const wkey = gcw + '|' + gch + '|' + S + '|' + E.coarse + '|' + E.cap;
+    if (this._wk !== wkey){
+      const rec = [], op = E.pt;
+      E.pt = function (x, y, z, nx, ny, nz, mat, em, two){ rec.push(x, y, z, nx, ny, nz, mat, em === undefined ? 1 : em, two ? 1 : 0, this.alb); return op.call(this, x, y, z, nx, ny, nz, mat, em === undefined ? 1 : em, two); };
+      try { drawStatic(); } finally { E.pt = op; }
+      this._wc = Float32Array.from(rec); this._wk = wkey;
+    } else {
+      const c = this._wc, op = E.pt;
+      for (let q = 0; q < c.length; q += 10){ E.alb = c[q + 9]; op.call(E, c[q], c[q + 1], c[q + 2], c[q + 3], c[q + 4], c[q + 5], c[q + 6], c[q + 7], c[q + 8] === 1); }
+      E.alb = 1;
     }
-    // 두개골: 뒤쪽이 높이 솟은 거대한 접시 모양 분지와 길고 납작한 주둥이뼈(비대칭)
-    E.surf(30, 26, (u, v) => {
-      const x = 2.9 + 2.0 * u, w = 1.05 * Math.sin(Math.PI * (0.18 + 0.82 * u)) * (1 - 0.35 * u), zz = (2 * v - 1);
-      return [x, 0.05 + 0.75 * Math.pow(1 - u, 3) + 0.55 * zz * zz * (1 - 0.6 * u) - 0.1 * u, zz * w + 0.12 * (1 - u)];
-    }, 0, { two: true, alb: bone });
-    E.tube(30, 6, u => { const a = (u - 0.5) * Math.PI * 1.7, x = 3.55 + 1.25 * Math.cos(a) * 0.9 - 0.45, w = 1.0; return [x + 0.6 * (1 - Math.abs(Math.sin(a))), 0.62 + 0.15 * Math.cos(a), Math.sin(a) * w + 0.1]; }, () => [0.05, 0.05], 0, { alb: () => 0.9 });
-    E.tube(30, 12, u => [4.85 + 3.4 * u, -0.05 + 0.18 * u * u, 0.05 * (1 - u)], u => [0.26 * (1 - u) + 0.04, 0.6 * (1 - u * 0.85) + 0.05], 0, { sq: 0.7, alb: u => 0.75 + 0.15 * Math.sin(u * 40) });
-    for (const sd of [-1, 1]) E.ellip(2.86, 0.05, sd * 0.16, 0.1, 0.12, 0.1, 10, 0);   // 후두과
-    for (const sd of [-1, 1]) E.tube(10, 5, u => [3.2 + 0.7 * u, 0.12 + 0.18 * Math.sin(u * Math.PI), sd * (0.95 - 0.1 * u)], () => [0.04, 0.04], 0);  // 광대활
-    // 아래턱: 두 갈래가 앞에서 하나로 붙은 긴 뼈, 앞쪽에만 원뿔 이빨. 사체에서 떨어져 비스듬히 놓임
-    const jaw = u => u < 0.4 ? null : [3.1 + 4.6 * u, -0.38 - 0.04 * u, 0.55 + 0.25 * u];
-    for (const sd of [-1, 1]) E.tube(18, 6, u => [3.0 + 2.0 * u, -0.36, 0.55 + 0.25 * (u * 0.4) + sd * 0.48 * (1 - u)], u => [0.07, 0.05], 0, { alb: () => 0.82 });
-    E.tube(26, 7, u => [5.0 + 2.8 * u, -0.38 - 0.03 * u, 0.65 + 0.15 * u], u => [0.08 * (1 - 0.5 * u), 0.07 * (1 - 0.5 * u)], 0, { alb: () => 0.85 });
-    for (let q = 0; q < 22; q++){
-      const u = q / 22, x = 5.1 + 2.5 * u, z0 = 0.65 + 0.15 * (x - 5) / 2.8;
-      for (const sd of [-1, 1]) E.tube(5, 4, w => [x + 0.02 * w, -0.32 + 0.16 * w, z0 + sd * 0.05 * (1 - 0.3 * w)], w => [0.025 * (1 - w) + 0.006, 0.025 * (1 - w) + 0.006], 0, { alb: () => 1 });
-    }
-    // 앞지느러미뼈: 부채꼴 견갑골, 위팔뼈, 아래팔뼈 두 개, 손가락뼈 마디
-    const fz = 1.35;
-    E.surf(8, 8, (u, v) => [1.9 + 0.55 * u * Math.cos((v - 0.5) * 1.4), -0.32 + 0.02 * v, fz - 0.25 + 0.55 * u * Math.sin((v - 0.5) * 1.4) * 0.7], 0, { two: true, alb: bone });
-    E.tube(8, 6, u => [2.0 + 0.35 * u, -0.34, fz + 0.3 * u], () => [0.07, 0.06], 0);
-    for (const o of [-0.06, 0.06]) E.tube(8, 5, u => [2.35 + 0.35 * u + o, -0.36, fz + 0.3 + 0.25 * u], () => [0.04, 0.035], 0);
-    for (let d = 0; d < 4; d++) for (let p = 0; p < 4; p++){ const x = 2.72 + 0.12 * p + 0.03 * d, z = fz + 0.55 + (d - 1.5) * 0.09 + 0.1 * p; E.ellip(x, -0.37, z, 0.05, 0.025, 0.025, 6, 0); }
     // 청소부: 주변을 맴도는 단각류 떼와 꿈틀대는 먹장어 두 마리
     for (let i = 0; i < 40; i++){ const a = t * (0.4 + (i % 5) * 0.12) + i * 2.1; E.pt(Math.cos(a) * (3 + (i * 0.7) % 4), -0.3 + Math.sin(a * 1.3) * 0.25, Math.sin(a) * 1.8, 0, 1, 0.5, 0); }
     for (let h = 0; h < 2; h++){
@@ -798,7 +863,7 @@ const CREATURES = [
     const sw = swim(t, [W * 0.4, 60, 260], [0.21, 0.15, 0.21], [0, 1, Math.PI / 2]);                                 // 타원을 그리며 화면을 가로지름(최대 약 100px/s)
     track(this, sw.x, sw.y);
     E.pose(sw.yaw, sw.pitch * 0.8, sw.roll * 1.3, this.S, sw.x, sw.y, sw.z);
-    SH.sailfish(E, t);
+    SH.sailfish(E, t, { bigSail: true });
   }
 },
 {
@@ -966,6 +1031,25 @@ function applyScale(){
 // ---------- 화면 ----------
 let W, H, cw, ch, cols, rows, curFs = 0;
 let snow = [];
+// 적응형 품질: 프레임 작업이 오래 걸리면 1단계 캔버스 해상도(dpr) 1.0, 2단계 생물 표본 밀도 ↓, 3단계 글자 +1px(칸 수 감소). 여유가 6초 넘게 이어지면 한 단계씩 복구(느린 구간을 지나면 원래 품질로)
+let dprCap = 1.5, qLevel = 0, qEma = 0, qOver = 0, qLow = 0;
+function qualityMonitor(ms){
+  if (document.hidden || (window.__frames || 0) < 90) return;   // 초기 로딩 구간·백그라운드 탭 제외
+  qEma = qEma * 0.9 + ms * 0.1;
+  qOver = qEma > 24 ? qOver + 1 : 0;
+  qLow = qEma < 17 ? qLow + 1 : Math.max(0, qLow - 3);   // 일시적인 튐 한 번에 카운터가 0으로 돌아가지 않게 서서히 감소
+  if (qOver > 45 && qLevel >= 3) frameMs = 50;   // 품질을 다 낮췄는데도 느리면 20fps 고정
+  if (qOver > 45 && qLevel < 3){
+    qLevel++; qOver = 0; qEma = 0;
+    if (qLevel === 1) dprCap = 1;
+    resize();
+  } else if (qLow > 180 && qLevel > 0){          // 한 단계 낮춘 상태로 6초 넘게 여유(17ms 미만)면 한 단계 복구. 복구 후 비용 ≈ 17/0.75 ≈ 23ms < 24ms라 바로 다시 내려가지 않음(경계에서 오르내리면 느려진 쪽이 내려가는 쪽이 이김)
+    qLevel--; qLow = 0; qEma = 17;
+    if (qLevel < 3) frameMs = 1000 / 30;
+    if (qLevel === 0) dprCap = 1.5;
+    resize();
+  }
+}
 function setGrid(fs, ratio){
   if (fs === curFs) return;
   curFs = fs; ch = fs; cw = fs * ratio;
@@ -974,7 +1058,7 @@ function setGrid(fs, ratio){
   ctx.textBaseline = 'top';
 }
 function resize(){
-  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(devicePixelRatio || 1, dprCap);
   W = innerWidth; H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -988,10 +1072,15 @@ addEventListener('resize', resize);
 resize();
 
 const SKY = { v: new Float32Array(0), c: new Int32Array(0), ch: [], key: '' };
+// 정수 해시(Math.sin 없음): 칸마다 부르는 잡음용. 공통 hash보다 훨씬 싸다
+const hI = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+// 칸마다 tint([..],[..])로 배열을 새로 만들지 않게 상수로
+const TC_SEA = [[40, 70, 90], [220, 235, 245]], TC_MOON = [[150, 170, 190], [248, 252, 255]], TC_SKY = [[20, 38, 56], [185, 212, 228]], TC_WAVE = [[8, 18, 28], [225, 238, 246]], TC_BEAM = [[70, 82, 96], [242, 246, 250]];
+let COLA = new Float32Array(0), COLB = new Float32Array(0);   // 광선·달빛 기둥의 열(x)별 미리 계산값
 const SEA_RAMP = " .,-~~=+*%#@";
 const SKY_RAMP = " ..''`:-~=+*oO";
 // 글자 묶어 그리기 (공통 코어): 비슷한 색끼리 모으고, 같은 줄에서 이어지는 같은 색 칸은 한 문자열로 그림
-const { emit, drawBatch, applyFont } = ASCII.createBatcher(ctx);
+const { emit, drawBatch, applyFont } = ASCII.createBatcher(ctx, 4);   // 색 4비트 양자화: 같은 색으로 묶이는 칸이 늘어 fillText 호출 감소
 function zoneAt(d){ let z = null; for (const q of ZONES) if (d >= q.d) z = q; return z; }
 
 function waterColor(Lv, v){
@@ -1141,10 +1230,18 @@ function updateAudio(cam, t, blackout, bloom){
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const t0 = performance.now();
 let last = 0, prevT = 0;
+// 프레임 간격: 기본 30fps. 허용 오차(-4ms)가 없으면 60Hz에서 2프레임 간격(33.33ms)이 경계라 지터만으로 한 프레임을 더 건너뛰어 20fps대로 떨어진다.
+// 작업이 계속 느리면(qualityMonitor) 20fps로 고정해 들쭉날쭉한 끊김을 없애고, 입력이 4초 넘게 없으면(정지 상태) 20fps로 절전한다.
+let frameMs = 1000 / 30, lastInput = 0;
+const touchInput = () => { lastInput = performance.now(); };
+addEventListener('scroll', touchInput, { passive: true });
+addEventListener('pointermove', touchInput, { passive: true });
+addEventListener('wheel', touchInput, { passive: true });
 function frame(now){
   requestAnimationFrame(frame);
-  if (now - last < 1000 / 30) return;
+  if (now - last < (now - lastInput > 4000 ? Math.max(frameMs, 50) : frameMs) - 4) return;
   last = now;
+  const w0 = performance.now();
   window.__frames = (window.__frames || 0) + 1;
   const t = reduce ? 0 : (now - t0) / 1000;
   const dt = Math.min(Math.max(t - prevT, 0), 0.1); prevT = t;
@@ -1157,13 +1254,14 @@ function frame(now){
   }
 
   const cam = camAt(scrollY), pxc = PXD(cam);
+  meshPump(cam);
   const yOf = d => H / 2 + PXD(d) - pxc;
   const narrow = W < 600;
   CAM = cam; HH = H;
 
   // 수압: 깊을수록 글자가 작고 촘촘하게 눌림
   const press = Math.pow(smooth(0, FLOOR, cam), 0.8);
-  const fsBase = narrow ? 6 : 7;
+  const fsBase = (narrow ? 6 : 7) + (qLevel >= 3 ? 1 : 0);
   const fs = Math.round((fsBase - press * (narrow ? 1.5 : 2)) * 2) / 2;
   setGrid(fs, 0.62 - 0.1 * press);
 
@@ -1191,7 +1289,8 @@ function frame(now){
   // 3D 렌더: 화면에 걸친 생물만 깊이 버퍼에 그림
   const renderCr = cr => { E.cid = CREATURES.indexOf(cr); E.ax = cr.ax; E.ay = cr.ay; E.alb = 1; E.refS = cr.refS; E.cap = cr.dcap || 6; E.coarse = cr.coarse || 1; E.pli = 0; E.pln = 1 / Math.max(0.12, cr._base * (cr.gain || 1)); cr.gen(t, yOf); E.pli = 0; };
   ensureL(LMAIN, cols * rows); clearL(LMAIN); useL(LMAIN, cols, rows, cw, ch);
-  E.dens = clamp(10 / fs, 1, 2.4) * 1.45;
+  const densQ = qLevel >= 2 ? 0.78 : 1;                          // 적응형 품질 2단계: 생물 표본 밀도 ↓ (점 수는 밀도²에 비례)
+  E.dens = clamp(10 / fs, 1, 2.4) * 1.45 * densQ;
   for (const cr of active) if (!cr.fine) renderCr(cr);
   // 작은 생물: 더 작은 글자 격자에 따로 그려서 실제에 가까운 크기로도 디테일 유지
   const fineCrs = active.filter(c => c.fine);
@@ -1201,7 +1300,7 @@ function frame(now){
     ffs = Math.max(3, Math.round(fs * 0.6 * 2) / 2); fcw = ffs * (0.62 - 0.1 * press);
     fcols = Math.ceil(W / fcw); frows = Math.ceil(H / ffs);
     ensureL(LFINE, fcols * frows); clearL(LFINE); useL(LFINE, fcols, frows, fcw, ffs);
-    E.dens = clamp(10 / ffs, 1, 3.4) * 1.45;
+    E.dens = clamp(10 / ffs, 1, 3.4) * 1.45 * densQ;
     for (const cr of fineCrs) renderCr(cr);
     for (let q = 0; q < fcols * frows; q++) if (LFINE.CID[q] >= 0 || LFINE.GV[q] > 0.08){
       const mi = (((q % fcols) + 0.5) * fcw / cw) | 0, mj = ((((q / fcols) | 0) + 0.5) * ffs / ch) | 0;
@@ -1215,11 +1314,12 @@ function frame(now){
 
   // 바다눈: 위에서 본 생물들의 학명 조각이 가라앉음 (상승 중엔 거품)
   const darkCam = smooth(300, 1100, cam);
-  const above = CREATURES.filter(c => c.depth < cam - 30);
+  let above = null;   // 바다눈이 새 글자를 고를 때만 계산(대부분 프레임엔 불필요)
   for (const p of snow){
     const fall = t * 10 * (0.4 + p.z);
     let sy = ((p.y + fall - scrollY * (0.25 + 0.5 * p.z)) % H + H) % H;
     if (Math.abs(sy - p.prev) > H * 0.5){
+      if (!above) above = CREATURES.filter(c => c.depth < cam - 30);
       const src = above.length ? above[Math.random() * above.length | 0] : CREATURES[0];
       p.ch = src.chars[Math.random() * src.chars.length | 0];
       const c = src.col[0] + src.col[1] + src.col[2] > 0 ? src.col : src.glowCol;
@@ -1250,17 +1350,21 @@ function frame(now){
   if (SKY.v.length !== cols * rows){ SKY.v = new Float32Array(cols * rows); SKY.c = new Int32Array(cols * rows); SKY.ch = new Array(cols * rows); SKY.key = ''; }
   const skyFresh = SKY.key !== skyKey || (window.__frames % 4) === 0;
   if (skyFresh) SKY.key = skyKey;
+  if (COLA.length < cols){ COLA = new Float32Array(cols); COLB = new Float32Array(cols); }
+  for (let i = 0; i < cols; i++){ const px = (i + 0.5) * cw; COLA[i] = px * 0.017 - t * 0.25 + Math.sin(px * 0.004 + t * 0.2) * 2; COLB[i] = Math.sin(px * 0.005 + t * 0.2) * 1.4 - t * 0.12; }
   for (let j = 0; j < rows; j++){
     const py = (j + 0.5) * ch;
     const dc = DEPTH(pxc + py - H / 2);
     const nearSurf = Math.abs(py - y0) < 14, nearFloor = dc > FLOOR - 70;
     const Lv = light(dc);
+    const ddR = Math.max(0, py - y0), denR = W * 0.2 + ddR * 0.5, shaftK = 0.022 / (1 + ddR / 700);
+    const fallR = Lv > 0.004 ? Math.pow(Lv, 0.55) * (0.55 + 0.45 * Math.exp(-ddR / 220)) : 0;
     const rowDark = smooth(300, 1100, dc);
     const zoneRow = ZONES.some(z => z.d > 0 && Math.abs(yOf(z.d) - py) < ch / 2);
     const tdy = py - ty;
     for (let i = 0; i < cols; i++){
       const px = (i + 0.5) * cw;
-      let v = 0, color = -1, chr = null;
+      let v = 0, color = -1, chr = null, fromCr = false;
       const tdx = px - tx;
       const torch = torchP > 0 && tdx > -TORCH_R * 2.2 && tdx < TORCH_R * 2.2 && tdy > -TORCH_R * 2.2 && tdy < TORCH_R * 2.2
         ? gauss(Math.hypot(tdx, tdy), TORCH_R) * torchP : 0;
@@ -1268,14 +1372,14 @@ function frame(now){
       const idx = j * cols + i;
       if (MASK[idx]) continue;
       const cc = creatureCell(LMAIN, idx, i, j, torch);
-      if (cc){ v = cc[0]; color = cc[1]; chr = cc[2]; }
+      if (cc){ v = cc[0]; color = cc[1]; chr = cc[2]; fromCr = true; }
 
       if (color < 0){
         const waveY = nearSurf ? y0 + 5 * Math.sin(px * 0.03 + t * 1.8) + 3 * Math.sin(px * 0.071 - t * 1.1) : y0;
         const fl = nearFloor ? FLOOR - 25 + (14 * Math.sin(px * 0.011) + 7 * Math.sin(px * 0.043)) * smooth(260, 520, Math.abs(px - W * (narrow ? 0.5 : 0.48))) : 1e9;
         if (nearSurf && Math.abs(py - waveY) < ch * 0.6){
           const p = Math.exp(-(((px - mX) / (W * 0.25)) ** 2));
-          v = 0.45 + 0.6 * p; color = tint([40, 70, 90], [220, 235, 245], 0.3 + 0.7 * p); chr = '~';
+          v = 0.45 + 0.6 * p; color = tint(TC_SEA[0], TC_SEA[1], 0.3 + 0.7 * p); chr = '~';
         }
         else if (py < yH && !skyFresh){ v = SKY.v[idx]; color = SKY.c[idx]; chr = SKY.ch[idx]; }
         else if (py < yH){
@@ -1286,7 +1390,7 @@ function frame(now){
           if (d < mR){
             const tex = fbm(dx * 0.09 + 5, dy * 0.09 + 9);
             v = (1.2 - 0.4 * smooth(0.45, 0.68, tex) - 0.2 * Math.pow(d / mR, 4)) * (1 - 0.2 * cloud) + 0.1 * cloud;
-            color = tint([150, 170, 190], [248, 252, 255], clamp(v - 0.3, 0, 1));
+            color = tint(TC_MOON[0], TC_MOON[1], clamp(v - 0.3, 0, 1));
           } else {
             const g = clamp((py - (yH - 420)) / 420, 0, 1);
             const halo = 0.5 * Math.exp(-(d - mR) / 16) + 0.11 * Math.exp(-(d - mR) / 90);
@@ -1295,8 +1399,8 @@ function frame(now){
             const haze = Math.pow(g, 2.2);
             let sv = 0.02 + 0.3 * haze + halo;
             sv = sv * (1 - 0.35 * cloud * (1 - haze)) + cloud * 0.12 * lit + rim * 0.32;
-            const hs = hash(i, j);
-            v = sv; color = tint([20, 38, 56], [185, 212, 228], clamp(sv * 1.2, 0, 1));
+            const hs = hI(i, j);
+            v = sv; color = tint(TC_SKY[0], TC_SKY[1], clamp(sv * 1.2, 0, 1));
             chr = SKY_RAMP[clamp(sv / 0.9, 0, 1) * (SKY_RAMP.length - 1) | 0];
             if (cloud < 0.15 && halo < 0.2 && hs > 0.9965){ const b = 0.35 + 0.35 * Math.sin(t * 2 + hs * 40); v = Math.max(v, b); color = 0xd2e1f0; chr = b > 0.62 ? '+' : '.'; }
           }
@@ -1309,19 +1413,19 @@ function frame(now){
           const w1 = Math.sin(sx * 0.03 + wz * 2.2 - t * 1.1) + 0.6 * Math.sin(sx * 0.07 - wz * 3.4 + t * 1.6) + 0.45 * Math.sin(sx * 0.16 + wz * 5.1 - t * 2.4) + 0.3 * Math.sin(sx * 0.31 - wz * 7 + t * 3);
           const crest = smooth(0.4, 1.9, w1);
           const path = Math.exp(-(((px - mX) / (14 + r * W * 0.2)) ** 2));
-          const glint = hash(i, j + Math.floor(t * 6)) > 0.5 ? 1 : 0.3;
+          const glint = hI(i, j + (t * 6 | 0)) > 0.5 ? 1 : 0.3;
           let sv = crest * (0.07 + 0.14 * r);
           sv += path * (0.3 + 1.3 * crest * glint);
           sv += 0.4 * path * Math.exp(-(py - yH) / (ch * 2));   // 수평선 근처 달빛만 살짝 번짐
           v = sv;
-          color = tint([8, 18, 28], [225, 238, 246], clamp(sv * 0.95, 0, 1));
+          color = tint(TC_WAVE[0], TC_WAVE[1], clamp(sv * 0.95, 0, 1));
           chr = SEA_RAMP[clamp(sv / 1.1, 0, 1) * (SEA_RAMP.length - 1) | 0] || '.';
         }
         else if (dc > fl){
           // 퇴적층: 가라앉은 학명 글자들이 쌓인 바닥
           const top = dc - fl < 4;
           const lit = Math.max(top ? 0.3 : 0.04, torch * 0.6);
-          v = (top ? 0.55 : 0.12 + 0.18 * hash(i, j)) * lit / 0.6;
+          v = (top ? 0.55 : 0.12 + 0.18 * hI(i, j)) * lit / 0.6;
           const g = Math.min(1, lit / 0.6);
           color = rgbI((top ? 140 : 95) * g, (top ? 135 : 90) * g, (top ? 125 : 84) * g);
           chr = SED[(i * 7 + j * 13) % SED.length];
@@ -1330,28 +1434,28 @@ function frame(now){
         else if (blackout < 0.99){
           let w = 0, mw = 0;
           if (Lv > 0.004){
-            const ray = Math.pow(0.5 + 0.5 * Math.sin(px * 0.017 + py * 0.006 + Math.sin(px * 0.004 + t * 0.2) * 2 - t * 0.25), 10);
-            const amb = hash(i, j + Math.floor(t * 3)) < Lv * 0.45 ? 0.35 : 0;
+            const rx = 0.5 + 0.5 * Math.sin(COLA[i] + py * 0.006), rx2 = rx * rx, rx4 = rx2 * rx2, ray = rx4 * rx4 * rx2;   // = pow(.., 10)
+            const amb = hI(i, j + (t * 3 | 0)) < Lv * 0.45 ? 0.35 : 0;
             w = (ray * 0.13 + amb * 0.45) * Lv;
-            // 달빛 기둥: 달 아래로 부채꼴로 퍼지며 물속으로 스며든다(깊어질수록 넓고 옅게)
-            const dd = Math.max(0, py - y0), cone = Math.exp(-(((px - mX) / (W * 0.2 + dd * 0.5)) ** 2));
-            if (cone > 0.03){
-              const shaft = Math.pow(0.5 + 0.5 * Math.sin((px - mX) * 0.022 / (1 + dd / 700) + Math.sin(px * 0.005 + t * 0.2) * 1.4 - t * 0.12), 4);
-              const fall = Math.pow(Lv, 0.55) * (0.55 + 0.45 * Math.exp(-dd / 220));
-              if (hash(i + 3, j) < 0.45 + 0.55 * cone){ mw = 0.35 * cone * (0.45 + 0.85 * shaft) * fall * (0.85 + 0.4 * hash(i, j + Math.floor(t * 2))); w = Math.max(w, mw); }
+            // 달빛 기둥: 달 아래로 부채꼴로 퍼지며 물속으로 스며든다(깊어질수록 넓고 옅게). exp 값이 0.03 미만(q² ≥ 3.5)인 칸은 건너뜀
+            const q = (px - mX) / denR, q2 = q * q;
+            if (q2 < 3.5){
+              const cone = Math.exp(-q2);
+              const sx = 0.5 + 0.5 * Math.sin((px - mX) * shaftK + COLB[i]), sx2 = sx * sx, shaft = sx2 * sx2;   // = pow(.., 4)
+              if (hI(i + 3, j) < 0.45 + 0.55 * cone){ mw = 0.35 * cone * (0.45 + 0.85 * shaft) * fallR * (0.85 + 0.4 * hI(i, j + (t * 2 | 0))); w = Math.max(w, mw); }
             }
           }
           if (torch > 0.05 && rowDark > 0){
-            const p = hash(i, j + Math.floor(t * 1.5));
+            const p = hI(i, j + (t * 1.5 | 0));
             if (p < 0.05 * torch) w = Math.max(w, (0.15 + 0.3 * torch) * rowDark);
           }
           v = w;
           if (v > 0.06) color = waterColor(Math.max(Lv, torch * rowDark * 0.5, Math.min(1, w * 0.9)), v);
-          if (mw > 0 && mw >= w) color = tint([70, 82, 96], [242, 246, 250], clamp(mw * 1.1, 0, 1));   // 달빛은 흰색
+          if (mw > 0 && mw >= w) color = tint(TC_BEAM[0], TC_BEAM[1], clamp(mw * 1.1, 0, 1));   // 달빛은 흰색
         }
       }
 
-      if (color < 0 || v < 0.06 || chr === '') continue;
+      if (color < 0 || v < (fromCr ? 0.06 : 0.09) || chr === '') continue;   // 배경(하늘·물)의 거의 안 보이는 희미한 글자는 그리지 않음(fillText 절감)
       let k = clamp(v / 1.15, 0, 1) * (RAMP.length - 1) | 0;
       if (k === 0) k = 1;
       emit(i, j, i * cw, j * ch, color, chr || RAMP[k]);
@@ -1441,8 +1545,8 @@ function frame(now){
       hovIt.el.style.transform = `translate(${Math.max(12, (W - w) / 2) | 0}px,${(H - h - 56) | 0}px)`;
     }
   }
-  for (const z of ZONES.slice(1)){
-    const y = yOf(z.d);
+  for (let zi = 1; zi < ZONES.length; zi++){
+    const z = ZONES[zi], y = yOf(z.d);
     z.el.style.transform = `translate(${(W - 22 - z.el.offsetWidth) | 0}px,${(y - 44) | 0}px)`;
     z.el.style.opacity = y > 60 && y < H - 10 && blackout < 0.5 ? 1 : 0;
   }
@@ -1454,7 +1558,7 @@ function frame(now){
   const env = ASCII.ocean(d);
   pressEl.textContent = `수압 약 ${fmt(env.atm)}기압 · 수온 ${env.temp.toFixed(1)}°C · 남은 빛 ${ASCII.fmtLight(env.light)}`;
   lettersEl.textContent = `letters ${fmt(count)} · ${fs}px`;
-  const coarse = matchMedia('(pointer:coarse)').matches;
+  const coarse = COARSE;
   let hint = '';
   if (ascending) hint = '';
   else if (scrollY < 40) hint = '스크롤해서 내려가기 ↓';
@@ -1464,6 +1568,7 @@ function frame(now){
   hintEl.style.opacity = hint ? 1 : 0;
   upBtn.classList.toggle('on', !ascending && cam > FLOOR - 400);
   updateAudio(cam, t, blackout, bloom);
+  qualityMonitor(performance.now() - w0);
 }
 requestAnimationFrame(frame);
 }

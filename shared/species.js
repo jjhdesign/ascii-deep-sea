@@ -362,13 +362,14 @@
 
   // ---------- 돛새치 ----------
   // 푸른 등 + 은빛 배, 흥분하면 몸의 세로 줄무늬가 번쩍이고, 점박이 돛을 폈다 접으며 힘차게 꼬리를 침. 긴 창 주둥이, 가는 배지느러미, 꼬리자루 잔지느러미
-  SH.sailfish = function (E, t) {
-    const sm = A.smooth, beat = t * 2.6;
+  // opts.bigSail: 실제 돛새치처럼 머리 바로 뒤부터 몸길이 대부분을 덮는 높은 돛 (메인 사이트용. 기본값은 기존 모양)
+  SH.sailfish = function (E, t, opts) {
+    const sm = A.smooth, beat = t * 2.6, big = !!(opts && opts.bigSail);
     const wave = u => 0.15 * Math.sin(beat - u * 6.2) * Math.pow(u, 1.5) + 0.025 * Math.sin(t * 1.3 - u * 3);        // 꼬리 쪽으로 커지는 몸의 S자 물결
     const X = u => 0.75 - 1.85 * u;
     const R = u => 0.24 * Math.sqrt(Math.sin(PI * (0.04 + 0.96 * Math.min(u * 2.0, 0.5)))) * Math.pow(1 - u, 0.9) + 0.014;
     const flash = 0.25 + 0.75 * sm(0.2, 0.9, 0.5 + 0.5 * Math.sin(t * 0.55));                                         // 줄무늬 번쩍임 세기
-    const sailUp = 0.55 + 0.45 * sm(-0.6, 0.6, Math.sin(t * 0.45 + 1));                                                // 돛을 접었다 폄
+    const sailUp = (big ? 0.93 : 0.55) + (big ? 0.07 : 0.45) * sm(-0.6, 0.6, Math.sin(t * 0.45 + 1));                  // 돛을 접었다 폄 (bigSail은 거의 항상 펴 둠)
     E.surf(52, 22, bodySurf(X, R, wave, 1, 0.9, 0.62), 0, {
       mat: (u, v) => Math.cos(v * TAU) < -0.12 ? 2 : 0,                                                               // 은빛 배
       alb: (u, v) => {
@@ -378,10 +379,22 @@
     });
     E.tube(12, 4, u => [0.75 + 0.9 * u, 0.0, wave(0)], u => { const r = 0.026 * (1 - 0.85 * u) + 0.004; return [r, r]; }, 0, { alb: () => 0.95 });   // 긴 창 주둥이
     E.tube(8, 3, u => [0.75 + 0.32 * u, -0.045 - 0.01 * u, wave(0)], u => { const r = 0.014 * (1 - 0.8 * u) + 0.003; return [r, r]; }, 2, { alb: () => 0.8 });   // 짧은 아래턱
-    E.surf(28, 10, (u, v) => {                                                                                          // 점박이 돛
+    // 큰 돛 윤곽 [x, 등 위 높이]: 실제 돛새치 사진에서 읽음. 앞 가장자리는 거의 수직, 앞쪽에 작은 봉우리, 가운데가 살짝 파이고, 몸 뒤쪽 1/3에서 가장 높음(몸통 두께의 약 2배)
+    const SAIL = [[0.44, 0], [0.41, 0.45], [0.30, 0.56], [0.13, 0.42], [-0.10, 0.62], [-0.39, 0.78], [-0.60, 0.72], [-0.74, 0.46], [-0.83, 0]];
+    const sailH = x => {
+      for (let k = 0; k < SAIL.length - 1; k++) {
+        const a = SAIL[k], b = SAIL[k + 1];
+        if (x <= a[0] && x >= b[0]) { const f = (a[0] - x) / (a[0] - b[0]); return a[1] + (b[1] - a[1]) * f * f * (3 - 2 * f); }
+      }
+      return 0;
+    };
+    E.surf(big ? 44 : 28, big ? 14 : 10, big ? (u, v) => {                                                               // 점박이 돛 (큰 버전)
+      const x = 0.44 - 1.27 * u, uu = (0.75 - x) / 1.85, yb = R(uu) * 0.95;
+      return [x, yb + v * sailH(x) * sailUp, wave(uu) + 0.02 * Math.sin(t * 2 + u * 7) * v];
+    } : (u, v) => {                                                                                                     // 점박이 돛
       const x = 0.55 - 1.25 * u, uu = (0.75 - x) / 1.85, yb = R(uu) * 0.95;
       return [x, yb + v * (0.14 + 0.62 * sailUp * Math.sin(PI * (0.1 + 0.9 * (1 - u))) * (1 - 0.3 * u)), wave(uu) + 0.02 * Math.sin(t * 2 + u * 7) * v];
-    }, 0, { two: true, mat: (u, v) => v > 0.3 ? 1 : 0, em: (u, v) => v > 0.3 ? 0.2 + 0.25 * flash : 1,
+    }, 0, { two: true, mat: (u, v) => !big && v > 0.3 ? 1 : 0, em: (u, v) => !big && v > 0.3 ? 0.2 + 0.25 * flash : 1,   // 큰 돛은 전부 몸 색 재질(발광색이 검정이라 발광 재질로 그리면 안 보임)
       alb: (u, v) => 0.6 + 0.5 * Math.pow(Math.abs(Math.cos(u * 28 + v * 3)), 4) - (A.vnoise(u * 26 + 3, v * 9) > 0.72 ? 0.45 : 0) });
     for (const sy of [1, -1]) E.surf(6, 6, (u, v) => {                                                                 // 둘째 등지느러미·뒷지느러미
       const x = -0.78 - 0.22 * u, uu = (0.75 - x) / 1.85;
