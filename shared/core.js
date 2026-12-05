@@ -36,7 +36,9 @@
   // 비슷한 색(5비트 양자화)끼리 모으고, 같은 줄에서 이어지는 같은 색 칸은 한 문자열로 한 번에 fillText.
   // 반환한 emit/drawBatch/applyFont는 구조분해해서 쓰면 호출 비용이 없다.
   // qb: 색 한 채널당 양자화 비트 수(기본 5). 줄이면(4) 같은 색으로 묶이는 칸이 늘어 fillText 호출이 줄고, 색은 약간 거칠어진다.
-  A.createBatcher = function (ctx, qb = 5) {
+  // gap: 같은 색 글자 사이가 gap칸 이하로 떨어져 있으면 공백으로 이어 한 문자열로 그림(고정폭이라 모양은 같고 fillText 호출만 줄어듦). 기본 0 = 바로 옆 칸만 병합(기존 동작)
+  A.createBatcher = function (ctx, qb = 5, gap = 0) {
+    const PAD = ['']; for (let k = 1; k <= gap; k++) PAD.push(PAD[k - 1] + ' ');
     const BATCH = new Map(), KEYSTR = new Map();
     const QS = 8 - qb, QM = (1 << qb) - 1, QH = qb < 5 ? 1 << (QS - 1) : 0;   // 5비트 미만일 땐 반올림(어두운 글자가 더 어두워지는 것 방지)
     let MERGE = false, runKey = -1, runRow = -1, runI = -1, runX = 0, runY = 0, runStr = '';
@@ -48,7 +50,7 @@
         const r = Math.min(255, ((col >> 16) & 255) + QH) >> QS, g2 = Math.min(255, ((col >> 8) & 255) + QH) >> QS, b = Math.min(255, (col & 255) + QH) >> QS;
         key = (r << (2 * qb)) | (g2 << qb) | b;
       }
-      if (MERGE && key === runKey && j === runRow && i === runI + 1) { runStr += chr; runI = i; return; }
+      if (MERGE && key === runKey && j === runRow && i > runI && i - runI <= gap + 1) { runStr += PAD[i - runI - 1] + chr; runI = i; return; }
       flushRun(); runKey = key; runRow = j; runI = i; runX = x; runY = y; runStr = chr;
     }
     function drawBatch() {
