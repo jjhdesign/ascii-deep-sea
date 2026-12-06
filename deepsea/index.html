@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="intro-on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASCII Deep Sea</title>
+<title>Deep Sea Archive</title>
 <style>
 /* VOICE: 조용히 가라앉는 다큐멘터리
    IDEA: 글자 밀도 = 빛. 내려갈수록 글자가 사라지고 스스로 빛나는 것만 남는다
@@ -49,7 +49,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #snd:focus-visible,#lamp:focus-visible,#up:focus-visible{outline:1px dashed #7fd8ff;outline-offset:2px}
 #lamp[aria-pressed=true]{color:#ffe9a8}
 #tools{position:fixed;top:16px;left:14px;z-index:4;display:flex;flex-direction:column;align-items:flex-start}
-#up{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:4;opacity:0;pointer-events:none;transition:opacity .6s,color .15s}
+#up{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:1;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .6s,color .15s}   /* z-index 1: 생물 카드(#labels z=2) 아래로 */
 #up.on{opacity:1;pointer-events:auto}
 #hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-size:12px;letter-spacing:.06em;color:#9fb3c4;pointer-events:none;z-index:3;transition:opacity .4s;white-space:nowrap}
 #hint::before{content:"$ ";color:#4f8aa3}
@@ -75,6 +75,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 </div>
 <div id="hint">스크롤해서 내려가기 ↓</div>
 <div id="tools"><button id="snd" type="button" aria-pressed="false">소리 켜기</button><button id="lamp" type="button" aria-pressed="true">랜턴 끄기</button></div>
+<div id="intro"><div id="introT" role="img" aria-label="Deep Sea Archive"><div class="l1"></div><div class="l2"></div></div><button id="introGo" type="button">내려가기 ↓</button></div>
 <button id="up" type="button">수면으로 올라가기 ↑</button>
 
 <style>
@@ -106,6 +107,20 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   .lab p{margin:10px 0 0;padding-top:10px;font-size:12.5px;line-height:1.6}
   .lab.zone b{font-size:13px}.lab.zone .d{font-size:12px;margin-top:2px}
 }
+/* 인트로: 수면 위보다 더 높은 밤하늘에서 시작 → 타이틀 타이핑 → 카메라가 기존 시작 위치까지 내려옴 */
+html.intro-on,html.intro-on body{overflow:hidden}
+html.intro-on #hud,html.intro-on #tools,html.intro-on #hint,html.intro-on #up{visibility:hidden}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;will-change:transform}   /* 배경 없음: 뒤의 하늘이 그대로 보임 */
+#introT{position:static;inset:auto;display:block;filter:drop-shadow(0 0 4px rgba(127,216,255,.45)) drop-shadow(0 0 14px rgba(40,120,170,.4))}
+#introT{font-family:"JetBrains Mono","Nanum Gothic Coding",ui-monospace,Menlo,Consolas,monospace;text-align:center;font-weight:400;font-size:clamp(30px,12vw,88px);line-height:1.2;letter-spacing:.16em;padding-left:.16em;white-space:pre;text-shadow:0 0 6px rgba(127,216,255,.45),0 0 22px rgba(40,120,170,.45)}
+#introT .l1{color:#e4f8ff}
+#introT .l2{color:#5db4e4}
+#introT .s{color:#4f8aa3;text-shadow:none}   /* 아직 정착 전: 바뀌는 기호 */
+#introT .f{color:#fff}
+#introGo{background:none;border:0;color:#9fb3c4;font:inherit;font-size:13px;letter-spacing:.04em;cursor:pointer;min-height:44px;padding:0 10px;opacity:0;transition:opacity .6s,color .15s}
+#introGo.on{opacity:1}
+#introGo::before{content:"[ ";color:#4f6a7c}#introGo::after{content:" ]";color:#4f6a7c}
+#introGo:hover{color:#7fd8ff}
 </style>
 <div id="labels"></div>
 <div id="spacer"></div>
@@ -151,7 +166,7 @@ const DEPTH = p => {
   while (hi - lo > 1){ const m = (lo + hi) >> 1; if (PXTAB[m] <= p) lo = m; else hi = m; }
   return lo + (p - PXTAB[lo]) / (PXTAB[lo + 1] - PXTAB[lo]);
 };
-const camAt = sy => DEPTH(sy - TOP * PPM);            // 스크롤 위치 → 화면 중심 수심
+const camAt = sy => DEPTH(sy - TOP * PPM - (window.introOff || 0));            // 스크롤 위치 → 화면 중심 수심
 window.depthToScroll = d => PXD(d) + TOP * PPM;       // 수심 → 스크롤 위치 (테스트·바로가기용)
 
 // ---------- 3D 엔진: 표면 점 샘플링 → 회전 → 원근 투영 → 깊이 버퍼 ----------
@@ -1632,6 +1647,7 @@ function frame(now){
   const coarse = COARSE;
   let hint = '';
   if (ascending) hint = '';
+  else if (cam > FLOOR - 150) hint = `archive closed. ${items.length} species recorded.`;
   else if (scrollY < 40) hint = '스크롤해서 내려가기 ↓';
   else if (blackout > 0.5) hint = bloom > 0.5 ? (coarse ? '조명 꺼짐 · 화면을 문질러 물을 흔들어 보세요' : '조명 꺼짐 · 마우스로 물을 휘저어 보세요') : '조명 꺼짐';
   else if (cam > 800 && cam < 1440 && !lanternOn) hint = '랜턴을 켜서 어둠을 비춰 보세요';
@@ -1644,6 +1660,68 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 }
+</script>
+<script>
+// 인트로: 높은 하늘에서 타이틀이 ASCII 기호로 마구 바뀌다가 한 글자씩 정착(윗줄 → 아랫줄) → 카메라가 기존 시작 위치(수면 위 90m)까지 하강. 탭/아무 키/버튼으로 건너뜀(연출 중이면 바로 하강, 하강 중이면 즉시 도착)
+(() => {
+  const root = document.documentElement, intro = document.getElementById('intro'), go = document.getElementById('introGo');
+  const els = [intro.querySelector('.l1'), intro.querySelector('.l2')];
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+  const OFF0 = Math.round(innerHeight * 1.15);        // 시작 카메라가 기존 시작점보다 올라가 있는 px (화면 한 장 남짓)
+  window.introOff = OFF0;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const LINES = ['DEEP SEA', 'ARCHIVE'], SYMS = '01+*#%&@$?/\|<>=-~:;[]{}()', START = [0, 0], SETTLE = 600, GAP = 150, FLASH = 160;   // 파칭코식: 모든 글자가 동시에 돌다가 DEEP SEA → ARCHIVE 순서로 한 글자씩 멈춤
+  const rnd = () => SYMS[(Math.random() * SYMS.length) | 0];
+  let kk = 0;
+  const settleAt = LINES.map((ln, L) => [...ln].map(ch => ch === ' ' ? 0 : START[L] + SETTLE + kk++ * GAP + Math.random() * 40));
+  const END = Math.max(...settleAt[1]) + FLASH + 200;
+  let tickN = -1, sym = LINES.map(ln => [...ln].map(rnd));
+  const draw = t => {
+    const tk = Math.floor(t / 45);
+    if (tk !== tickN){ tickN = tk; sym = LINES.map(ln => [...ln].map(rnd)); }   // 기호는 약 55ms마다 새로 뽑음
+    LINES.forEach((ln, L) => {
+      let h = '';
+      [...ln].forEach((ch, i) => {
+        if (ch === ' ') h += ' ';
+        else if (t < START[L]) h += ' ';
+        else if (t < settleAt[L][i]) h += '<span class="s">' + sym[L][i].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') + '</span>';
+        else h += t < settleAt[L][i] + FLASH ? '<span class="f">' + ch + '</span>' : ch;
+      });
+      els[L].innerHTML = h || ' ';
+    });
+  };
+  let phase = 0, timers = [], raf = 0, araf = 0;   // 0 타이틀 연출, 1 하강, 2 끝
+  const set = off => { window.introOff = off; intro.style.transform = 'translateY(' + (off - OFF0) + 'px)'; };   // 타이틀도 세계와 함께 위로 밀려 올라감
+  const end = () => {
+    phase = 2; cancelAnimationFrame(raf); cancelAnimationFrame(araf); timers.forEach(clearTimeout);
+    window.introOff = 0; intro.remove(); root.classList.remove('intro-on');
+    removeEventListener('keydown', skip);
+  };
+  const descend = () => {
+    if (phase) return; phase = 1; timers.forEach(clearTimeout); cancelAnimationFrame(araf); draw(1e9); go.classList.remove('on');
+    if (reduce) return end();
+    const t0 = performance.now(), D = 3200;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / D), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      set(OFF0 * (1 - e));
+      if (k < 1) raf = requestAnimationFrame(step); else end();
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const skip = () => { if (phase === 0) descend(); else if (phase === 1) end(); };
+  addEventListener('keydown', skip); intro.addEventListener('pointerdown', skip);
+  if (reduce){ draw(1e9); go.classList.add('on'); timers.push(setTimeout(descend, 2500)); return; }
+  draw(-1);
+  let t0 = 0;
+  const anim = now => {
+    if (phase) return;
+    const t = now - t0; draw(t);
+    if (t < END) araf = requestAnimationFrame(anim); else { go.classList.add('on'); timers.push(setTimeout(descend, 1300)); }
+  };
+  // 제목 폰트가 로드된 뒤 시작(글자 폭이 중간에 바뀌지 않게). 1.2초 안에 안 오면 그냥 시작
+  Promise.race([document.fonts.load('400 40px "JetBrains Mono"'), new Promise(r => setTimeout(r, 1200))]).then(() => { if (phase) return; t0 = performance.now() + 300; araf = requestAnimationFrame(anim); });
+})();
 </script>
 </body>
 </html>
