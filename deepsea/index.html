@@ -1712,12 +1712,12 @@ requestAnimationFrame(frame);
   const skip = () => { if (phase === 0) descend(); else if (phase === 1) end(); };
   addEventListener('keydown', skip); intro.addEventListener('pointerdown', skip);
   if (reduce){ draw(1e9); go.classList.add('on'); timers.push(setTimeout(descend, 2500)); return; }
-  draw(-1);
+  draw(-1); go.classList.add('on');   // 건너뛰기 버튼이라 처음부터 보임
   let t0 = 0;
   const anim = now => {
     if (phase) return;
     const t = now - t0; draw(t);
-    if (t < END) araf = requestAnimationFrame(anim); else { go.classList.add('on'); timers.push(setTimeout(descend, 1300)); }
+    if (t < END) araf = requestAnimationFrame(anim); else timers.push(setTimeout(descend, 1300));
   };
   // 제목 폰트가 로드된 뒤 시작(글자 폭이 중간에 바뀌지 않게). 1.2초 안에 안 오면 그냥 시작
   Promise.race([document.fonts.load('400 40px "JetBrains Mono"'), new Promise(r => setTimeout(r, 1200))]).then(() => { if (phase) return; t0 = performance.now() + 300; araf = requestAnimationFrame(anim); });
