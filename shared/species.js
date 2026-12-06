@@ -16,208 +16,208 @@
     sardine: {
       name: '정어리 떼', sci: 'Sardinops melanostictus', size: '몸길이 약 20cm', depth: 140,
       col: [215, 235, 248], glowCol: [0, 0, 0],
-      fact: '수천 마리가 한 몸처럼 방향을 틀어 포식자의 눈을 헷갈리게 해요.'
+      fact: '수천 마리가 한 몸처럼 방향을 틀어 포식자의 눈을 헷갈리게 한다.'
     },
     squid: {
       name: '대왕오징어', sci: 'Architeuthis dux', size: '촉수까지 최대 약 12m', depth: 720,
       col: [215, 98, 88], glowCol: [0, 0, 0],
-      fact: '지름 25cm가 넘는 눈을 가졌어요. 동물 중 가장 큰 눈에 속해요.'
+      fact: '지름 25cm가 넘는 눈을 가졌다. 동물 중 가장 큰 눈에 속한다.'
     },
     whale: {
       name: '향유고래', sci: 'Physeter macrocephalus', size: '수컷 몸길이 약 16m', depth: 980,
       col: [160, 166, 178], glowCol: [0, 0, 0],
-      fact: '대왕오징어를 사냥하러 1,000m 넘게 잠수해요. 한 번에 한 시간 넘게 숨을 참기도 해요.'
+      fact: '대왕오징어를 사냥하러 1,000m 넘게 잠수한다. 한 번에 한 시간 넘게 숨을 참기도 한다.'
     },
     jelly: {
       name: '심해 해파리', sci: 'Scyphozoa', size: '갓 지름 약 15~20cm', depth: 1250,
       col: [0, 0, 0], glowCol: [130, 210, 255],
-      fact: '심해 해파리 대부분은 위협을 받으면 몸 전체로 빛을 내요. 빛으로 더 큰 포식자를 불러 공격자를 쫓는다는 가설도 있어요.'
+      fact: '심해 해파리 대부분은 위협을 받으면 몸 전체로 빛을 낸다. 빛으로 더 큰 포식자를 불러 공격자를 쫓는다는 가설도 있다.'
     },
     // ---- 2단계 추가 (deep_sea_creatures_38.json에서 수심대별로 고름). 수심은 서식 범위 안에서 장면 배치에 맞게 정함 ----
     sunfish: {
       id: 'mola_mola_sunfish', name: '개복치', sci: 'Mola mola', size: '몸길이 약 1.8m', depth: 95,
       col: [135, 145, 155], glowCol: [0, 0, 0], altCol: [210, 215, 220],
-      fact: '꼬리지느러미 대신 뒤쪽이 뭉툭하게 잘린 독특한 몸을 가졌어요. 한 번에 알을 수억 개나 낳는다고 알려져 있어요.'
+      fact: '꼬리지느러미 대신 뒤쪽이 뭉툭하게 잘린 독특한 몸을 가졌다. 한 번에 알을 수억 개나 낳는다고 알려져 있다.'
     },
     sailfish: {
       id: 'istiophorus_platypterus_sailfish', name: '돛새치', sci: 'Istiophorus platypterus', size: '몸길이 약 2.2m', depth: 330,
       col: [70, 135, 210], glowCol: [0, 0, 0], altCol: [225, 235, 245],
-      fact: '몸길이만큼 큰 돛 모양 등지느러미를 가졌어요. 길고 뾰족한 주둥이와 날렵한 몸 덕분에 아주 빠르게 헤엄쳐요.'
+      fact: '몸길이만큼 큰 돛 모양 등지느러미를 가졌다. 길고 뾰족한 주둥이와 날렵한 몸 덕분에 아주 빠르게 헤엄친다.'
     },
     whaleShark: {
       id: 'rhincodon_typus_whale_shark', name: '고래상어', sci: 'Rhincodon typus', size: '몸길이 약 12m (최대 18m 이상)', depth: 480,
       col: [82, 108, 135], glowCol: [0, 0, 0], altCol: [222, 228, 232],
-      fact: '세상에서 가장 큰 물고기예요. 이름과 달리 상어이고, 이빨로 사냥하지 않고 입을 크게 벌려 플랑크톤과 작은 물고기를 걸러 먹어요. 등의 흰 점 무늬는 사람 지문처럼 개체마다 달라요.'
+      fact: '세상에서 가장 큰 물고기이다. 이름과 달리 상어이고, 이빨로 사냥하지 않고 입을 크게 벌려 플랑크톤과 작은 물고기를 걸러 먹는다. 등의 흰 점 무늬는 사람 지문처럼 개체마다 다르다.'
     },
     pyrosome: {
       id: 'pyrosoma_pyrosome', name: '파이로솜', sci: 'Pyrosomatidae', size: '군체 길이 약 8m (최대 20m 이상)', depth: 460,
       col: [228, 190, 205], glowCol: [105, 235, 215], altCol: [255, 225, 235],
-      fact: '수많은 작은 개체가 모여 속이 빈 긴 통 모양을 이룬 군체예요. 건드리거나 빛이 닿으면 푸른 빛이 몸을 따라 물결처럼 번져요.'
+      fact: '수많은 작은 개체가 모여 속이 빈 긴 통 모양을 이룬 군체이다. 건드리거나 빛이 닿으면 푸른 빛이 몸을 따라 물결처럼 번진다.'
     },
     lanternShark: {
       id: 'etmopterus_lanternshark', name: '랜턴상어', sci: 'Etmopterus', size: '몸길이 약 45cm', depth: 1430,
       col: [58, 64, 74], glowCol: [80, 235, 190], altCol: [100, 108, 118],
-      fact: '배와 옆구리에 빛을 내는 기관이 있어서, 아래에서 올려다보는 포식자에게 몸의 윤곽이 보이지 않게 해요. 가장 작은 상어 무리 중 하나예요.'
+      fact: '배와 옆구리에 빛을 내는 기관이 있어서, 아래에서 올려다보는 포식자에게 몸의 윤곽이 보이지 않게 한다. 가장 작은 상어 무리 중 하나이다.'
     },
     jewelSquid: {
       id: 'histioteuthis_jewel_squid', name: '보석오징어', sci: 'Histioteuthis', size: '외투 길이 약 20~30cm', depth: 1570,
       col: [172, 70, 60], glowCol: [110, 200, 255], altCol: [225, 145, 125],
-      fact: '몸 곳곳에 보석처럼 박힌 발광기가 반짝여요. 두 눈의 크기가 달라서, 큰 눈은 위에서 내려오는 희미한 빛을, 작은 눈은 아래의 발광을 본다고 알려져 있어요.'
+      fact: '몸 곳곳에 보석처럼 박힌 발광기가 반짝인다. 두 눈의 크기가 달라서, 큰 눈은 위에서 내려오는 희미한 빛을, 작은 눈은 아래의 발광을 본다고 알려져 있다.'
     },
     oarfish: {
       id: 'regalecus_glesne_oarfish', name: '산갈치', sci: 'Regalecus glesne', size: '최대 약 11m', depth: 610,
       col: [210, 215, 225], glowCol: [0, 0, 0], altCol: [220, 55, 65],
-      fact: '가장 긴 경골어류 중 하나예요. 머리 위의 붉은 지느러미 볏이 은빛 리본 같은 몸과 선명하게 대비돼요.'
+      fact: '가장 긴 경골어류 중 하나이다. 머리 위의 붉은 지느러미 볏이 은빛 리본 같은 몸과 선명하게 대비된다.'
     },
     vampireSquid: {
       id: 'vampyroteuthis_infernalis', name: '흡혈오징어', sci: 'Vampyroteuthis infernalis', size: '몸길이 약 15–30cm', depth: 1700,
       col: [115, 30, 45], glowCol: [75, 205, 255], altCol: [75, 20, 32],
-      fact: '오징어도 문어도 아닌 독립된 무리예요. 방해받으면 팔 사이의 막을 뒤집어 망토처럼 몸을 감싸요.'
+      fact: '오징어도 문어도 아닌 독립된 무리이다. 방해받으면 팔 사이의 막을 뒤집어 망토처럼 몸을 감싼다.'
     },
     gulper: {
       id: 'eurypharynx_pelecanoides_gulper_eel', name: '펠리컨장어', sci: 'Eurypharynx pelecanoides', size: '몸길이 약 75cm', depth: 2050,
       col: [135, 140, 170], glowCol: [255, 115, 145], altCol: [200, 150, 165],
-      fact: '턱뼈가 길게 발달해 입을 크게 벌릴 수 있어요. 채찍처럼 가는 꼬리 끝에는 붉은빛을 내는 기관이 있어요.'
+      fact: '턱뼈가 길게 발달해 입을 크게 벌릴 수 있다. 채찍처럼 가는 꼬리 끝에는 붉은빛을 내는 기관이 있다.'
     },
     krill: {
       id: 'euphausia_superba_krill', name: '남극크릴 군집', sci: 'Euphausia superba', size: '개체 약 5cm (군집)', depth: 55,
       col: [235, 120, 105], glowCol: [90, 210, 255], altCol: [200, 225, 240],
-      fact: '수백에서 수만 마리가 한 무리로 뭉쳐 방향을 일제히 바꿔요. 수염고래·펭귄·물범의 핵심 먹이가 되는 생태계의 바탕이에요.'
+      fact: '수백에서 수만 마리가 한 무리로 뭉쳐 방향을 일제히 바꾼다. 수염고래·펭귄·물범의 핵심 먹이가 되는 생태계의 바탕이다.'
     },
     eagleRay: {
       id: 'aetobatus_narinari_eagle_ray', name: '얼룩매가오리', sci: 'Aetobatus narinari', size: '날개폭 약 1.5m', depth: 145,
       col: [88, 116, 168], glowCol: [0, 0, 0], altCol: [245, 245, 240],
-      fact: '짙은 바탕에 흰 점무늬와 긴 꼬리가 특징이에요. 날개 같은 가슴지느러미를 위아래로 저으며 하늘을 날듯 헤엄쳐요.'
+      fact: '짙은 바탕에 흰 점무늬와 긴 꼬리가 특징이다. 날개 같은 가슴지느러미를 위아래로 저으며 하늘을 날듯 헤엄친다.'
     },
     loggerhead: {
       id: 'caretta_caretta_loggerhead', name: '붉은바다거북', sci: 'Caretta caretta', size: '등갑 길이 약 90cm', depth: 200,
       col: [195, 112, 68], glowCol: [0, 0, 0], altCol: [238, 220, 175],
-      fact: '큰 머리와 강한 턱으로 단단한 껍데기를 가진 먹이도 깨뜨려요. 수천 킬로미터를 이동하다 태어난 해변 근처로 돌아와요.'
+      fact: '큰 머리와 강한 턱으로 단단한 껍데기를 가진 먹이도 깨뜨린다. 수천 킬로미터를 이동하다 태어난 해변 근처로 돌아온다.'
     },
     yellowfin: {
       id: 'thunnus_albacares_yellowfin', name: '황다랑어', sci: 'Thunnus albacares', size: '몸길이 약 1.5m', depth: 245,
       col: [48, 102, 160], glowCol: [250, 210, 55], altCol: [228, 232, 238],
-      fact: '다 자라면 제2등지느러미와 뒷지느러미가 길게 자라 노란 낫 모양이 돼요. 거의 쉬지 않고 꼬리를 빠르게 저으며 먼 거리를 헤엄쳐요.'
+      fact: '다 자라면 제2등지느러미와 뒷지느러미가 길게 자라 노란 낫 모양이 된다. 거의 쉬지 않고 꼬리를 빠르게 저으며 먼 거리를 헤엄친다.'
     },
     hatchetfish: {
       id: 'argyropelecus_hatchetfish', name: '은도끼고기', sci: 'Argyropelecus', size: '몸길이 약 8cm', depth: 300,
       col: [170, 182, 205], glowCol: [95, 205, 255], altCol: [215, 224, 238],
-      fact: '배의 발광기가 위에서 내려오는 빛의 밝기에 맞춰 빛을 내서 몸의 그림자를 지워요. 도끼날처럼 깊고 납작한 몸이 이름의 유래예요.'
+      fact: '배의 발광기가 위에서 내려오는 빛의 밝기에 맞춰 빛을 내서 몸의 그림자를 지운다. 도끼날처럼 깊고 납작한 몸이 이름의 유래이다.'
     },
     ctenophore: {
       id: 'bolinopsis_infundibulum_ctenophore', name: '투구빗해파리', sci: 'Bolinopsis infundibulum', size: '몸길이 약 12cm', depth: 282,
       col: [205, 225, 240], glowCol: [110, 210, 255], altCol: [150, 255, 235],
-      fact: '독침 대신 섬모 빗줄과 끈끈한 점액으로 먹이를 잡는 빗해파리예요. 자극을 받으면 빗줄을 따라 푸른빛이 흘러요.'
+      fact: '독침 대신 섬모 빗줄과 끈끈한 점액으로 먹이를 잡는 빗해파리이다. 자극을 받으면 빗줄을 따라 푸른빛이 흐른다.'
     },
     seaAngel: {
       id: 'clione_limacina_sea_angel', name: '바다천사', sci: 'Clione limacina', size: '몸길이 약 3cm', depth: 25,
       col: [205, 228, 242], glowCol: [0, 0, 0], altCol: [238, 108, 72],
-      fact: '날개처럼 생긴 발을 팔랑이며 하늘을 날듯 헤엄치는 투명한 바다 달팽이예요. 몸속의 주황빛 장기가 비쳐 보여요.'
+      fact: '날개처럼 생긴 발을 팔랑이며 하늘을 날듯 헤엄치는 투명한 바다 달팽이이다. 몸속의 주황빛 장기가 비쳐 보인다.'
     },
     nautilus: {
       id: 'nautilus_pompilius', name: '앵무조개', sci: 'Nautilus pompilius', size: '껍데기 지름 약 20cm', depth: 400,
       col: [236, 218, 188], glowCol: [0, 0, 0], altCol: [190, 100, 58],
-      fact: '소용돌이 껍데기의 여러 방에 가스를 채우고 빼서 떠오르고 가라앉아요. 수억 년 전부터 모습이 크게 변하지 않아 살아있는 화석이라고 불려요.'
+      fact: '소용돌이 껍데기의 여러 방에 가스를 채우고 빼서 떠오르고 가라앉는다. 수억 년 전부터 모습이 크게 변하지 않아 살아있는 화석이라고 불린다.'
     },
     fireflySquid: {
       id: 'watasenia_scintillans_firefly_squid', name: '반딧불오징어', sci: 'Watasenia scintillans', size: '외투장 약 6cm', depth: 770,
       col: [160, 70, 58], glowCol: [70, 195, 255], altCol: [215, 120, 100],
-      fact: '팔 끝과 몸 곳곳의 발광 기관으로 푸른빛을 내요. 밤이 되면 표층 가까이 올라오는 일주 수직 이동을 해요.'
+      fact: '팔 끝과 몸 곳곳의 발광 기관으로 푸른빛을 낸다. 밤이 되면 표층 가까이 올라오는 일주 수직 이동을 한다.'
     },
     atolla: {
       id: 'atolla_wyvillei_alarm_jelly', name: '아톨라해파리', sci: 'Atolla wyvillei', size: '갓 지름 약 10~15cm', depth: 1110,
       col: [150, 28, 42], glowCol: [120, 205, 255], altCol: [200, 60, 70],
-      fact: '공격을 받으면 갓 둘레의 발광 고리를 빙글빙글 돌리며 번쩍여요. 경보처럼 더 큰 포식자를 불러들인다고 해요.'
+      fact: '공격을 받으면 갓 둘레의 발광 고리를 빙글빙글 돌리며 번쩍인다. 경보처럼 더 큰 포식자를 불러들인다고 한다.'
     },
     seaSpider: {
       id: 'colossendeis_giant_sea_spider', name: '심해바다거미', sci: 'Colossendeis', size: '몸길이 약 30~50cm', depth: 4300,
       col: [185, 108, 58], glowCol: [0, 0, 0], altCol: [230, 170, 110],
-      fact: '몸통은 아주 작고 가는 다리가 대부분을 차지해요. 다리로 해저를 성큼성큼 걸어 다녀요.'
+      fact: '몸통은 아주 작고 가는 다리가 대부분을 차지한다. 다리로 해저를 성큼성큼 걸어 다닌다.'
     },
     seahorse: {
       id: 'hippocampus_seahorse', name: '해마', sci: 'Hippocampus', size: '몸길이 약 10cm', depth: 33,
       col: [230, 172, 66], glowCol: [0, 0, 0], altCol: [250, 228, 162],
-      fact: '몸을 곧게 세우고 꼬리로 해초를 감은 채 쉬어요. 등지느러미를 눈에 안 보일 만큼 빠르게 떨어 천천히 나아가요. 새끼는 수컷이 배 주머니에서 낳아요.'
+      fact: '몸을 곧게 세우고 꼬리로 해초를 감은 채 쉰다. 등지느러미를 눈에 안 보일 만큼 빠르게 떨어 천천히 나아간다. 새끼는 수컷이 배 주머니에서 낳는다.'
     },
     moonJelly: {
       id: 'aurelia_aurita_moon_jelly', name: '보름달물해파리', sci: 'Aurelia aurita', size: '갓 지름 약 15~25cm', depth: 40,
       col: [200, 218, 236], glowCol: [0, 0, 0], altCol: [222, 128, 196],
-      fact: '갓 위로 비치는 말발굽 모양 네 고리는 생식 기관이에요. 독이 약한 짧은 촉수로 점액에 걸린 플랑크톤을 먹어요.'
+      fact: '갓 위로 비치는 말발굽 모양 네 고리는 생식 기관이다. 독이 약한 짧은 촉수로 점액에 걸린 플랑크톤을 먹는다.'
     },
     pufferfish: {
       id: 'tetraodontidae_pufferfish', name: '복어', sci: 'Tetraodontidae', size: '몸길이 약 20~30cm', depth: 122,
       col: [208, 175, 112], glowCol: [0, 0, 0], altCol: [246, 238, 214],
-      fact: '위협을 느끼면 물을 가득 들이마셔 몸을 크게 부풀려요. 이때 몸 표면의 가시가 곤두서요. 종에 따라 강한 독을 가진 것도 있어요.'
+      fact: '위협을 느끼면 물을 가득 들이마셔 몸을 크게 부풀린다. 이때 몸 표면의 가시가 곤두선다. 종에 따라 강한 독을 가진 것도 있다.'
     },
     cuttlefish: {
       id: 'sepia_esculenta_cuttlefish', name: '갑오징어', sci: 'Sepia esculenta', size: '외투 길이 약 20cm', depth: 78,
       col: [188, 150, 100], glowCol: [0, 0, 0], altCol: [238, 218, 174],
-      fact: '몸 색과 무늬를 순식간에 바꿔 주변에 숨거나 상대를 놀라게 해요. 몸 둘레의 긴 지느러미를 물결치듯 움직여 천천히 나아가요.'
+      fact: '몸 색과 무늬를 순식간에 바꿔 주변에 숨거나 상대를 놀라게 한다. 몸 둘레의 긴 지느러미를 물결치듯 움직여 천천히 나아간다.'
     },
     lionfish: {
       id: 'pterois_volitans_lionfish', name: '쏠배감펭', sci: 'Pterois volitans', size: '몸길이 약 30cm', depth: 66,
       col: [174, 72, 54], glowCol: [0, 0, 0], altCol: [246, 232, 214],
-      fact: '부채처럼 펼친 가슴지느러미와 등의 긴 가시로 유명해요. 가시에는 독이 있어서 천천히 헤엄쳐도 포식자가 잘 건드리지 않아요.'
+      fact: '부채처럼 펼친 가슴지느러미와 등의 긴 가시로 유명하다. 가시에는 독이 있어서 천천히 헤엄쳐도 포식자가 잘 건드리지 않는다.'
     },
     orca: {
       id: 'orcinus_orca', name: '범고래', sci: 'Orcinus orca', size: '몸길이 약 6m', depth: 75,
       col: [88, 102, 128], glowCol: [0, 0, 0], altCol: [250, 250, 252],
-      fact: '수컷의 등지느러미는 높이가 1.8m까지 자라요. 무리마다 고유한 소리 방언과 사냥법을 가지고 있어요.'
+      fact: '수컷의 등지느러미는 높이가 1.8m까지 자란다. 무리마다 고유한 소리 방언과 사냥법을 가지고 있다.'
     },
     viperfish: {
       id: 'chauliodus_sloani_viperfish', name: '독사고기', sci: 'Chauliodus sloani', size: '몸길이 약 25cm', depth: 840,
       col: [95, 112, 148], glowCol: [85, 215, 255], altCol: [225, 235, 245],
-      fact: '입 밖으로 삐져나온 긴 이빨과 등에서 길게 뻗은 지느러미 가시가 특징이에요. 몸 옆을 따라 늘어선 발광기가 어둠 속에서 점선처럼 보여요.'
+      fact: '입 밖으로 삐져나온 긴 이빨과 등에서 길게 뻗은 지느러미 가시가 특징이다. 몸 옆을 따라 늘어선 발광기가 어둠 속에서 점선처럼 보인다.'
     },
     greenlandShark: {
       id: 'somniosus_microcephalus_greenland_shark', name: '그린란드상어', sci: 'Somniosus microcephalus', size: '최대 약 6.4m', depth: 2650,
       col: [165, 148, 136], glowCol: [0, 0, 0], altCol: [205, 192, 182],
-      fact: '성장과 대사가 극도로 느리고 수명이 아주 긴 척추동물로 알려져 있어요. 꼬리를 아주 느리게 흔들며 차가운 바다를 천천히 순항해요.'
+      fact: '성장과 대사가 극도로 느리고 수명이 아주 긴 척추동물로 알려져 있다. 꼬리를 아주 느리게 흔들며 차가운 바다를 천천히 순항한다.'
     },
     fanfinAngler: {
       id: 'caulophryne_fanfin_anglerfish', name: '부채지느러미아귀', sci: 'Caulophryne', size: '몸길이 약 12–20cm', depth: 5520,
       col: [120, 126, 156], glowCol: [120, 215, 255], altCol: [195, 205, 228],
-      fact: '부채살처럼 길게 뻗은 등지느러미와 뒷지느러미 줄기가 특징이에요. 그 줄기들이 물결의 진동을 느끼는 감각 역할을 해요.'
+      fact: '부채살처럼 길게 뻗은 등지느러미와 뒷지느러미 줄기가 특징이다. 그 줄기들이 물결의 진동을 느끼는 감각 역할을 한다.'
     },
     goblinShark: {
       id: 'mitsukurina_owstoni_goblin_shark', name: '고블린샤크', sci: 'Mitsukurina owstoni', size: '몸길이 약 3m', depth: 3450,
       col: [238, 150, 165], glowCol: [0, 0, 0], altCol: [250, 225, 228],
-      fact: '납작하게 길어진 주둥이에 전기를 감지하는 기관이 있어 먹이를 찾아요. 먹이가 다가오면 턱을 앞으로 쭉 뻗어 낚아채요.'
+      fact: '납작하게 길어진 주둥이에 전기를 감지하는 기관이 있어 먹이를 찾는다. 먹이가 다가오면 턱을 앞으로 쭉 뻗어 낚아챈다.'
     },
     tripodFish: {
       id: 'bathypterois_grallator_tripod_fish', name: '세발치고기', sci: 'Bathypterois grallator', size: '몸길이 약 25–35cm', depth: 3750,
       col: [120, 114, 130], glowCol: [0, 0, 0], altCol: [185, 185, 195],
-      fact: '길게 뻗은 지느러미 가시로 바닥에 삼발이처럼 서 있어요. 눈이 작아서 시각보다 흐름과 촉각에 의존해요.'
+      fact: '길게 뻗은 지느러미 가시로 바닥에 삼발이처럼 서 있다. 눈이 작아서 시각보다 흐름과 촉각에 의존한다.'
     },
     isopod: {
       id: 'bathynomus_giganteus_giant_isopod', name: '거대심해등각류', sci: 'Bathynomus giganteus', size: '몸길이 약 30–50cm', depth: 3950,
       col: [155, 145, 165], glowCol: [0, 0, 0], altCol: [200, 190, 210],
-      fact: '등각류 중에서도 손꼽히게 큰 종이에요. 먹이가 드문 심해에서 오랫동안 굶어도 버텨요.'
+      fact: '등각류 중에서도 손꼽히게 큰 종이다. 먹이가 드문 심해에서 오랫동안 굶어도 버틴다.'
     },
     seaCucumber: {
       id: 'psychropotes_longicauda_sea_pig_rel', name: '심해해삼', sci: 'Psychropotes longicauda', size: '몸길이 약 20–35cm', depth: 4650,
       col: [140, 62, 100], glowCol: [0, 0, 0], altCol: [195, 120, 155],
-      fact: '심해 바닥의 유기물을 먹으며 퇴적물을 순환시켜요. 뒤쪽으로 길게 뻗은 꼬리 돌기가 독특한 옆모습을 만들어요.'
+      fact: '심해 바닥의 유기물을 먹으며 퇴적물을 순환시킨다. 뒤쪽으로 길게 뻗은 꼬리 돌기가 독특한 옆모습을 만든다.'
     },
     grenadier: {
       id: 'coryphaenoides_armatus_abyssal_grenadier', name: '심해민태', sci: 'Coryphaenoides armatus', size: '몸길이 약 50–90cm', depth: 5250,
       col: [170, 150, 128], glowCol: [0, 0, 0], altCol: [215, 200, 180],
-      fact: '심해저에서 흔히 볼 수 있는 대표적인 물고기예요. 꼬리 끝이 채찍처럼 길고 가늘게 뻗어요.'
+      fact: '심해저에서 흔히 볼 수 있는 대표적인 물고기이다. 꼬리 끝이 채찍처럼 길고 가늘게 뻗는다.'
     },
     hadalAmphipod: {
       id: 'hirondellea_gigas_hadal_amphipod', name: '초심해옆새우', sci: 'Hirondellea gigas', size: '몸길이 약 3~5cm', depth: 6700,
       col: [225, 220, 210], glowCol: [0, 0, 0], altCol: [250, 245, 235],
-      fact: '아주 깊은 해구 바닥에서 떼 지어 사는 작은 갑각류예요. 가라앉은 식물 조각과 동물 사체를 먹어 치우는 청소부예요.'
+      fact: '아주 깊은 해구 바닥에서 떼 지어 사는 작은 갑각류이다. 가라앉은 식물 조각과 동물 사체를 먹어 치우는 청소부이다.'
     },
     swimCucumber: {
       id: 'benthodytes_hadal_sea_cucumber', name: '초심해부유해삼', sci: 'Benthodytes', size: '몸길이 약 15~30cm', depth: 7500,
       col: [150, 62, 108], glowCol: [0, 0, 0], altCol: [222, 140, 178],
-      fact: '바닥을 기는 보통 해삼과 달리 몸 앞쪽의 넓은 막을 펄럭이며 물속을 떠다니는 해삼이에요.'
+      fact: '바닥을 기는 보통 해삼과 달리 몸 앞쪽의 넓은 막을 펄럭이며 물속을 떠다니는 해삼이다.'
     },
     amphipod: {
       id: 'alicella_gigantea_supergiant_amphipod', name: '초심해단각류', sci: 'Alicella gigantea', size: '몸길이 약 20–34cm', depth: 8600,
       col: [235, 225, 205], glowCol: [0, 0, 0], altCol: [250, 245, 235],
-      fact: '단각류 중에서도 손꼽히는 초대형 종이에요. 최대 30cm가 넘는 개체도 기록됐어요.'
+      fact: '단각류 중에서도 손꼽히는 초대형 종이다. 최대 30cm가 넘는 개체도 기록됐다.'
     }
   };
 
