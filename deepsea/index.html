@@ -41,13 +41,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #zone{font-size:12px;color:#9fb3c4;margin-top:6px;letter-spacing:.03em}
 #press{font-size:11px;color:#7d93a5;margin-top:2px;white-space:nowrap}
 #letters{font-size:11px;color:#5f6f7c;margin-top:2px;white-space:nowrap}
-#snd,#up{background:none;border:0;border-radius:0;color:#9fb3c4;font:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer;min-height:44px;padding:0 6px;transition:color .15s}
-#snd::before,#up::before{content:"[ ";color:#4f6a7c}
-#snd::after,#up::after{content:" ]";color:#4f6a7c}
-#snd:hover,#up:hover{color:#7fd8ff}
-#snd:hover::before,#snd:hover::after,#up:hover::before,#up:hover::after{color:#7fd8ff}
-#snd:focus-visible,#up:focus-visible{outline:1px dashed #7fd8ff;outline-offset:2px}
-#snd{position:fixed;top:16px;left:14px;z-index:4}
+#snd,#lamp,#up{background:none;border:0;border-radius:0;color:#9fb3c4;font:inherit;font-size:12px;letter-spacing:.04em;cursor:pointer;min-height:44px;padding:0 6px;transition:color .15s}
+#snd::before,#lamp::before,#up::before{content:"[ ";color:#4f6a7c}
+#snd::after,#lamp::after,#up::after{content:" ]";color:#4f6a7c}
+#snd:hover,#lamp:hover,#up:hover{color:#7fd8ff}
+#snd:hover::before,#snd:hover::after,#lamp:hover::before,#lamp:hover::after,#up:hover::before,#up:hover::after{color:#7fd8ff}
+#snd:focus-visible,#lamp:focus-visible,#up:focus-visible{outline:1px dashed #7fd8ff;outline-offset:2px}
+#lamp[aria-pressed=true]{color:#ffe9a8}
+#tools{position:fixed;top:16px;left:14px;z-index:4;display:flex;flex-direction:column;align-items:flex-start}
 #up{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:4;opacity:0;pointer-events:none;transition:opacity .6s,color .15s}
 #up.on{opacity:1;pointer-events:auto}
 #hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-size:12px;letter-spacing:.06em;color:#9fb3c4;pointer-events:none;z-index:3;transition:opacity .4s;white-space:nowrap}
@@ -58,9 +59,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   #hud{top:calc(14px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right))}
   #depth{font-size:34px}
   #zone{font-size:13px;margin-top:10px}
-  #press{font-size:11.5px;margin-top:8px;line-height:1.5}
-  #letters{margin-top:6px}
-  #snd{top:calc(10px + env(safe-area-inset-top));left:8px;font-size:13px;padding:0 10px}
+  #press{font-size:11.5px;margin-top:8px;line-height:1.6}
+  #letters{display:none}
+  #tools{top:calc(10px + env(safe-area-inset-top));left:8px}
+  #snd,#lamp{font-size:13px;padding:0 10px;min-height:34px}
   #up{bottom:calc(84px + env(safe-area-inset-bottom));font-size:13px;padding:0 14px}
   #hint{bottom:calc(36px + env(safe-area-inset-bottom));font-size:13px}
 }
@@ -72,7 +74,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   <div id="letters" class="mono"></div>
 </div>
 <div id="hint">스크롤해서 내려가기 ↓</div>
-<button id="snd" type="button" aria-pressed="false">소리 켜기</button>
+<div id="tools"><button id="snd" type="button" aria-pressed="false">소리 켜기</button><button id="lamp" type="button" aria-pressed="true">랜턴 끄기</button></div>
 <button id="up" type="button">수면으로 올라가기 ↑</button>
 
 <style>
@@ -87,6 +89,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .lab .d .v{color:#bfe6f8;word-break:keep-all;overflow-wrap:anywhere}
 .lab .d .v.h{color:#bfe6f8;font-weight:400}
 .lab p{margin:14px 0 0;padding-top:12px;border-top:1px solid #1d2b35;font-size:12.5px;line-height:1.75;color:#9fb0bd;word-break:keep-all;overflow-wrap:anywhere}
+.lab.tui{z-index:2}   /* 생물 카드는 구역 라벨 위에 */
 .lab.zone{width:auto;text-align:right;padding:0;background:none;box-shadow:none;transition:opacity .5s;text-shadow:0 0 6px #000,0 0 12px #000}
 .lab.zone b{display:block;font-size:12px;color:#8aa0b2;font-weight:400;letter-spacing:.03em}
 .lab.zone .d{margin:0;padding:0;border:0;font-size:11px;color:#5d7384}
@@ -94,12 +97,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .lab.zone b::before{content:"── ";color:#4f6a7c}
 
 @media (max-width:600px){
-  .lab.tui{font-size:13.5px}
-  .lab .tc{padding:10px 2ch 14px}
-  .lab .sci{font-size:12.5px;margin-bottom:12px}
-  .tl{font-size:17px}
-  .lab .d{font-size:12.5px;margin-top:2px}
-  .lab p{margin:16px 0 0;padding-top:14px;font-size:13.5px;line-height:1.85}
+  #labels{bottom:auto;height:100vh;height:100dvh}   /* 주소창에 가려지지 않는 실제 보이는 높이 */
+  .lab.tui{background:rgba(1,6,10,.98);font-size:12.5px;width:auto;left:10px;right:10px;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));max-height:calc(100dvh - 90px);overflow:hidden}
+  .lab .tc{padding:8px 2ch 10px}
+  .lab .sci{font-size:12px;margin-bottom:8px}
+  .tl{font-size:15px}
+  .lab .d{font-size:12px;margin-top:2px}
+  .lab p{margin:10px 0 0;padding-top:10px;font-size:12.5px;line-height:1.6}
   .lab.zone b{font-size:13px}.lab.zone .d{font-size:12px;margin-top:2px}
 }
 </style>
@@ -1132,6 +1136,7 @@ function waterColor(Lv, v){
 let dnX = 0, dnY = 0, dnT = 0, tapX = 0, tapY = 0, pinScroll = 0;
 let ptrIn = false, tapPending = false, hovIt = null, hovT = 0, hovSnap = false;   // 호버(터치는 탭)한 생물의 설명 카드 상태
 const COARSE = matchMedia('(pointer:coarse)').matches;
+let lanternOn = true, lanternK = 1;   // 랜턴 켜짐/꺼짐. 터치 기기에서는 켜면 화면 중앙에 고정(손가락으로 가리지 않게)
 let torchX = -1, torchY = -1, torchUsed = false, stir = 0, lpx = 0, lpy = 0, lpt = 0;
 function onPointer(e){
   const now = performance.now();
@@ -1144,11 +1149,19 @@ function onUp(e){   // 터치: 손가락을 거의 안 움직이고 짧게 뗐�
   if (e.pointerType === 'mouse') return;
   if (Math.hypot(e.clientX - dnX, e.clientY - dnY) < 12 && performance.now() - dnT < 600){ tapPending = true; tapX = e.clientX; tapY = e.clientY; }
 }
+// 터치: 카드 바깥에 손가락이 닿는 순간 카드를 바로 끔(스크롤을 시작해도 마찬가지). 카드 안을 누르면 그대로 유지. 아무것도 안 건드리면 계속 켜져 있음
+addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' || !hovIt) return;
+  const r = hovIt.el.getBoundingClientRect();
+  if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+  hovIt = null;
+}, { passive: true });
 document.documentElement.addEventListener('mouseleave', () => { ptrIn = false; });
 addEventListener('pointermove', onPointer);
 addEventListener('pointerdown', onPointer);
 addEventListener('pointerup', onUp);
 const TORCH_R0 = 150, TORCH_RMIN = 52;   // 탐조등 반경: 수면 근처 150px → 깊이 3,500m 이상에선 52px (깊을수록 좁아져 생물 전체가 한 번에 비춰지지 않음)
+let LAMP_BIG = false, LG = 1;
 let TORCH_R = TORCH_R0, TORCH_INV2 = 1 / (TORCH_R * TORCH_R);
 
 // ---------- 이름 글자 ----------
@@ -1236,6 +1249,12 @@ function chime(f, vol){
   const o = actx.createOscillator(), g = actx.createGain(), n = actx.currentTime;
   o.frequency.value = f; o.connect(g); g.connect(master); g.connect(echo); env(o, g, vol, 0.9, n);
 }
+const lampBtn = document.getElementById('lamp');
+lampBtn.addEventListener('click', () => {
+  lanternOn = !lanternOn;
+  lampBtn.textContent = lanternOn ? '랜턴 끄기' : '랜턴 켜기';
+  lampBtn.setAttribute('aria-pressed', lanternOn);
+});
 sndBtn.addEventListener('click', () => {
   try {
     if (!actx) startAudio();
@@ -1309,12 +1328,17 @@ function frame(now){
   // 불 끄기 구간
   const blackout = smooth(BLOOM_TOP, BLOOM_TOP + 50, cam) * (1 - smooth(BLOOM_BOT - 60, BLOOM_BOT, cam));
   const bloom = smooth(BLOOM_TOP + 80, BLOOM_TOP + 200, cam) * (1 - smooth(BLOOM_BOT - 100, BLOOM_BOT - 20, cam));
-  const torchP = 1 - blackout;
-  TORCH_R = TORCH_R0 + (TORCH_RMIN - TORCH_R0) * smooth(300, 3500, cam); TORCH_INV2 = 1 / (TORCH_R * TORCH_R);
+  lanternK += ((lanternOn ? 1 : 0) - lanternK) * 0.18;
+  const torchP = (1 - blackout) * lanternK;
+  LAMP_BIG = COARSE || narrow; LG = LAMP_BIG ? 1.5 : 1;   // 중앙 고정 랜턴(모바일)은 범위 1.7배·밝기 1.5배
+  TORCH_R = (TORCH_R0 + (TORCH_RMIN - TORCH_R0) * smooth(300, 3500, cam)) * (LAMP_BIG ? 1.7 : 1); TORCH_INV2 = 1 / (TORCH_R * TORCH_R);
   stir *= 0.92;
 
-  const tx = torchX < 0 ? W / 2 : torchX, ty = torchY < 0 ? H * 0.55 : torchY;
-  TX = torchX; TY = torchY; TP = torchP;
+  // 랜턴 위치: 마우스+넓은 화면은 커서, 터치 기기·좁은 화면은 화면 중앙 고정. 꺼지면 위치 없음(-1)
+  const fixedLamp = COARSE || narrow;   // 터치 기기이거나 좁은 화면(모바일 뷰)이면 중앙 고정
+  const eTX = !lanternOn ? -1 : fixedLamp ? W / 2 : torchX, eTY = fixedLamp ? H * 0.5 : torchY;
+  const tx = eTX < 0 ? W / 2 : eTX, ty = eTY < 0 ? H * 0.55 : eTY;
+  TX = eTX; TY = eTY; TP = torchP;
 
   const active = [];
   for (const cr of CREATURES){
@@ -1380,7 +1404,7 @@ function frame(now){
       ctx.fillText(p.z > 0.6 ? 'o' : '°', sx, H - ((t * 400 * (0.5 + p.z) + p.y) % H));
       continue;
     }
-    const lit = gauss(Math.hypot(sx - tx, sy - ty), TORCH_R) * darkCam * torchP;
+    const lit = gauss(Math.hypot(sx - tx, sy - ty), TORCH_R) * darkCam * torchP * LG;
     const a = ((0.06 + 0.2 * p.z) * (1 - 0.65 * darkCam) + lit * 0.5) * (1 - blackout);
     if (a < 0.02) continue;
     const si = (sx / cw) | 0, sj = (sy / ch) | 0;
@@ -1414,7 +1438,7 @@ function frame(now){
       let v = 0, color = -1, chr = null, fromCr = false;
       const tdx = px - tx;
       const torch = torchP > 0 && tdx > -TORCH_R * 2.2 && tdx < TORCH_R * 2.2 && tdy > -TORCH_R * 2.2 && tdy < TORCH_R * 2.2
-        ? Math.exp(-(tdx * tdx + tdy * tdy) * TORCH_INV2) * torchP : 0;
+        ? Math.min(1.2, Math.exp(-(tdx * tdx + tdy * tdy) * TORCH_INV2) * torchP * LG) : 0;
 
       const idx = j * cols + i;
       if (MASK[idx]) continue;
@@ -1494,7 +1518,7 @@ function frame(now){
           }
           if (torch > 0.05 && rowDark > 0){
             const p = hI(i, j + (t * 1.5 | 0));
-            if (p < 0.05 * torch) w = Math.max(w, (0.15 + 0.3 * torch) * rowDark);
+            if (p < 0.3 * torch * torch + 0.04 * torch) w = Math.max(w, (0.2 + 0.55 * torch) * rowDark);   // 랜턴이 비추는 물속 입자: 중심으로 갈수록 촘촘하고 밝게(빛 웅덩이가 눈에 보이게)
           }
           v = w;
           if (v > 0.06) color = waterColor(Math.max(Lv, torch * rowDark * 0.5, Math.min(1, w * 0.9)), v);
@@ -1518,7 +1542,7 @@ function frame(now){
         const q = j * fcols + i;
         if (LFINE.CID[q] < 0 && LFINE.GV[q] <= 0.08) continue;
         const px = (i + 0.5) * fcw;
-        const torch = torchP > 0 ? gauss(Math.hypot(px - tx, py - ty), TORCH_R) * torchP : 0;
+        const torch = torchP > 0 ? Math.min(1.2, gauss(Math.hypot(px - tx, py - ty), TORCH_R) * torchP * LG) : 0;
         const cc = creatureCell(LFINE, q, i, j, torch);
         if (!cc || cc[0] < 0.06) continue;
         let k = clamp(cc[0] / 1.15, 0, 1) * (RAMP.length - 1) | 0; if (k === 0) k = 1;
@@ -1579,7 +1603,7 @@ function frame(now){
     } else {
       if (tapPending){   // 생물을 탭하면 카드·밝기 고정. 카드 바깥을 탭하면 해제. 카드 안을 탭하면 그대로 둠
         tapPending = false;
-        const cw2 = Math.min(288, W - 24), ch2 = hovIt ? hovIt.el.offsetHeight || 150 : 0, cx2 = Math.max(12, (W - cw2) / 2), cy2 = H - ch2 - (narrow ? 72 : 56);
+        const cw2 = narrow ? W - 20 : Math.min(288, W - 24), ch2 = hovIt ? hovIt.el.offsetHeight || 150 : 0, cx2 = narrow ? 10 : Math.max(12, (W - cw2) / 2), cy2 = H - ch2 - (narrow ? 14 : 56);
         if (!(hovIt && tapX >= cx2 && tapX <= cx2 + cw2 && tapY >= cy2 && tapY <= cy2 + ch2)){
           const hit = pick(tapX, tapY); hovIt = hit >= 0 ? items[hit] : null; pinScroll = scrollY;
         }
@@ -1588,14 +1612,14 @@ function frame(now){
     }
     for (const it of items){ it._hl = it === hovIt; it.el.style.opacity = it === hovIt ? 1 : 0; }
     if (hovIt){
-      const w = Math.min(288, W - 24), h = hovIt.el.offsetHeight || 150;
-      hovIt.el.style.transform = `translate(${Math.max(12, (W - w) / 2) | 0}px,${(H - h - (narrow ? 72 : 56)) | 0}px)`;
+      const w = narrow ? W - 20 : Math.min(288, W - 24), h = hovIt.el.offsetHeight || 150;   // 모바일: 하단에 붙은 폭 넓은 직사각형(화면 중앙을 덜 가림)
+      hovIt.el.style.transform = narrow ? 'none' : `translate(${Math.max(12, (W - w) / 2) | 0}px,${(H - h - 56) | 0}px)`;   // 모바일은 CSS(bottom+안전영역)로 하단 고정
     }
   }
   for (let zi = 1; zi < ZONES.length; zi++){
     const z = ZONES[zi], y = yOf(z.d);
     z.el.style.transform = `translate(${(W - 22 - z.el.offsetWidth) | 0}px,${(y - 44) | 0}px)`;
-    z.el.style.opacity = y > 60 && y < H - 10 && blackout < 0.5 ? 1 : 0;
+    z.el.style.opacity = y > 60 && y < H - 10 && blackout < 0.5 && !hovIt ? 1 : 0;
   }
 
   const d = Math.max(0, cam);
@@ -1603,14 +1627,15 @@ function frame(now){
   const z = zoneAt(cam);
   zoneEl.textContent = cam < 0 ? '수면 위' : `${z.name} · ${z.en}`;
   const env = ASCII.ocean(d);
-  pressEl.textContent = `수압 약 ${fmt(env.atm)}기압 · 수온 ${env.temp.toFixed(1)}°C · 남은 빛 ${ASCII.fmtLight(env.light)}`;
+  pressEl.innerHTML = `<div>수압 약 ${fmt(env.atm)}기압</div><div>수온 ${env.temp.toFixed(1)}°C</div><div>남은 빛 ${ASCII.fmtLight(env.light)}</div>`;
   lettersEl.textContent = `letters ${fmt(count)} · ${fs}px`;
   const coarse = COARSE;
   let hint = '';
   if (ascending) hint = '';
   else if (scrollY < 40) hint = '스크롤해서 내려가기 ↓';
   else if (blackout > 0.5) hint = bloom > 0.5 ? (coarse ? '조명 꺼짐 · 화면을 문질러 물을 흔들어 보세요' : '조명 꺼짐 · 마우스로 물을 휘저어 보세요') : '조명 꺼짐';
-  else if (cam > 800 && cam < 1440 && !torchUsed) hint = coarse ? '화면을 눌러 어둠을 비춰 보세요' : '마우스로 어둠을 비춰 보세요';
+  else if (cam > 800 && cam < 1440 && !lanternOn) hint = '랜턴을 켜서 어둠을 비춰 보세요';
+  else if (cam > 800 && cam < 1440 && !torchUsed && !coarse && !narrow) hint = '마우스로 어둠을 비춰 보세요';
   if (hint) hintEl.textContent = hint;
   hintEl.style.opacity = hint ? 1 : 0;
   upBtn.classList.toggle('on', !ascending && cam > FLOOR - 400);
